@@ -18,6 +18,8 @@ jobs:
           python-version: "3.12"
       - name: Buscar números públicos das redes
         run: python3 scripts/atualizar.py
+        env:
+                  IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
       - name: Salvar atualização
         run: |
           git config user.name "painel-ascensao"
