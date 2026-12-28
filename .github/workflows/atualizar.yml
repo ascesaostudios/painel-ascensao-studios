@@ -2,7 +2,7 @@ name: Atualizar painel todo dia
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/20 * * * *"
   workflow_dispatch:
 
 permissions:
