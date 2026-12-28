@@ -78,6 +78,12 @@
     </div>
   </header>
 
+  <section class="secao" id="totais" hidden style="text-align:center">
+    <h2>👀 Visualizações totais em todas as redes</h2>
+    <div class="numero" id="totais-num" style="margin-top:4px"></div>
+    <p class="nota" style="margin-bottom:0">Soma das visualizações de todas as publicações no Instagram, TikTok, YouTube e Facebook.</p>
+  </section>
+
   <div class="grid" id="cartoes"></div>
 
   <section class="secao" id="insta30" hidden>
@@ -127,16 +133,23 @@ fetch("data.json?v=" + Date.now())
     document.getElementById("cartoes").innerHTML = [
       cartao("Instagram", "◎", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
              d.instagram.usuario, d.instagram.url, d.instagram.seguidores, "seguidores",
-             [["Publicações", d.instagram.publicacoes]]),
+             [["Publicações", d.instagram.publicacoes],
+              ["Visualizações totais", d.instagram.visualizacoes_totais]]),
       cartao("TikTok", "♪", "#111827",
              d.tiktok.usuario, d.tiktok.url, d.tiktok.seguidores, "seguidores",
-             [["Curtidas", d.tiktok.curtidas]]),
+             [["Curtidas", d.tiktok.curtidas], ["Visualizações", d.tiktok.visualizacoes]]),
       cartao("YouTube", "▶", "#e62117",
              d.youtube.usuario, d.youtube.url, d.youtube.inscritos, "inscritos",
              [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes]]),
       cartao("Facebook", "f", "#1877f2",
-             d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores", []),
+             d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores",
+             [["Visualizações", d.facebook.visualizacoes]]),
     ].join("");
+
+    if (d.visualizacoes_totais != null) {
+      document.getElementById("totais").hidden = false;
+      document.getElementById("totais-num").textContent = fmt(d.visualizacoes_totais);
+    }
 
     const m = d.instagram.ultimos_30_dias;
     if (m) {

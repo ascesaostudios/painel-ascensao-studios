@@ -73,6 +73,35 @@ def update_tiktok(data):
     m = re.search(r'"heartCount":(\d+)', html)
     if m:
         data["tiktok"]["curtidas"] = int(m.group(1))
+    # Visualizações totais: soma o playCount de cada vídeo do perfil,
+    # lido do JSON embutido na página (sem repetir o mesmo vídeo).
+    vistos = {}
+
+    def walk(node):
+        if isinstance(node, dict):
+            stats = node.get("stats")
+            vid = node.get("id")
+            if isinstance(stats, dict) and stats.get("playCount") is not None and vid:
+                try:
+                    vistos[str(vid)] = int(stats["playCount"])
+                except (TypeError, ValueError):
+                    pass
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+
+    m = re.search(
+        r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">(.*?)</script>',
+        html, re.S)
+    if m:
+        try:
+            walk(json.loads(m.group(1)))
+        except Exception:
+            pass
+    if vistos:
+        data["tiktok"]["visualizacoes"] = sum(vistos.values())
 
 
 def update_instagram(data):
@@ -136,6 +165,45 @@ def update_instagram_oficial(data):
             "visitas_perfil": valores.get("profile_links_taps", antigo.get("visitas_perfil")),
         }
 
+    # Visualizações totais: soma as views de todas as mídias publicadas,
+    # uma a uma, pelos insights oficiais de cada mídia.
+    try:
+        total_views = 0
+        contadas = 0
+        proxima = f"/{ig_id}/media"
+        params = {"fields": "id", "limit": "100"}
+        while proxima:
+            if proxima.startswith("http"):
+                # Link de paginação da Meta já vem completo (com a chave).
+                req = urllib.request.Request(proxima, headers=HEADERS)
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    pagina_midias = json.loads(resp.read().decode("utf-8", "ignore"))
+            else:
+                pagina_midias = api(proxima, params)
+            for midia in pagina_midias.get("data", []):
+                mid = midia.get("id")
+                if not mid:
+                    continue
+                try:
+                    ins = api(f"/{mid}/insights", {"metric": "views"})
+                except Exception:
+                    continue
+                for item in ins.get("data", []):
+                    if item.get("name") != "views":
+                        continue
+                    val = (item.get("total_value") or {}).get("value")
+                    if val is None:
+                        vals = item.get("values") or []
+                        val = vals[0].get("value") if vals else None
+                    if val is not None:
+                        total_views += int(val)
+                        contadas += 1
+            proxima = (pagina_midias.get("paging") or {}).get("next")
+        if contadas:
+            data["instagram"]["visualizacoes_totais"] = total_views
+    except Exception:
+        pass
+
 
 def update_youtube_oficial(data):
     """Números oficiais do YouTube via API do Google, usando a chave
@@ -192,6 +260,35 @@ def update_facebook_oficial(data):
     if pagina.get("name"):
         data["facebook"]["usuario"] = pagina["name"]
 
+    # Visualizações totais: soma as views de todos os vídeos da Página,
+    # uma a uma, pelos insights oficiais de cada vídeo.
+    page_token = pagina.get("access_token") or token
+    try:
+        total_views = 0
+        contados = 0
+        vids = api(f"/{pagina['id']}/videos",
+                   {"fields": "id", "limit": "100"}, tok=page_token)
+        for v in vids.get("data", []):
+            vid = v.get("id")
+            if not vid:
+                continue
+            try:
+                ins = api(f"/{vid}/insights",
+                          {"metric": "total_video_views"}, tok=page_token)
+            except Exception:
+                continue
+            for item in ins.get("data", []):
+                if item.get("name") != "total_video_views":
+                    continue
+                vals = item.get("values") or []
+                if vals and vals[0].get("value") is not None:
+                    total_views += int(vals[0]["value"])
+                    contados += 1
+        if contados:
+            data["facebook"]["visualizacoes"] = total_views
+    except Exception:
+        pass
+
 
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
@@ -203,6 +300,16 @@ def main():
         except Exception as exc:  # mantém último número conhecido
             print(f"{name}: não foi possível ler agora ({exc}); mantendo número anterior")
 
+    # Visualizações totais somando as 4 redes (só entra na soma a rede
+    # que conseguiu entregar o número; as outras mantêm o valor anterior).
+    partes = [data["instagram"].get("visualizacoes_totais"),
+              data["tiktok"].get("visualizacoes"),
+              data["youtube"].get("visualizacoes"),
+              data["facebook"].get("visualizacoes")]
+    partes = [p for p in partes if isinstance(p, int)]
+    if partes:
+        data["visualizacoes_totais"] = sum(partes)
+
     today = date.today().isoformat()
     data["atualizado_em"] = today
     entry = {
@@ -210,6 +317,7 @@ def main():
         "instagram_seguidores": data["instagram"].get("seguidores"),
         "youtube_inscritos": data["youtube"].get("inscritos"),
         "tiktok_seguidores": data["tiktok"].get("seguidores"),
+        "visualizacoes_totais": data.get("visualizacoes_totais"),
     }
     hist = [h for h in data.get("historico", []) if h.get("data") != today]
     hist.append(entry)
