@@ -77,6 +77,7 @@
       <span class="selo">📺 Nova parte toda semana</span>
       <span class="selo">👀 Visitas ao site <img src="https://hits.sh/ascesaostudios.github.io.svg?style=flat-square&label=total&color=d4af37&labelColor=1c1c1c" alt="contador de visitas" style="vertical-align:-4px;height:20px"></span>
     </div>
+    <div class="atualizado" id="prox-atualizacao" style="margin-top:8px"></div>
   </header>
 
   <section class="secao" id="totais" hidden style="text-align:center">
@@ -234,6 +235,9 @@ fetch("data.json?v=" + Date.now())
     const agora = new Date();
     const proxima = new Date(agora);
     proxima.setMinutes(Math.floor(agora.getMinutes() / 20) * 20 + 20, 0, 0);
+    document.getElementById("prox-atualizacao").textContent =
+      "🔄 Próxima atualização às " +
+      proxima.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
     let resto = Math.max(0, Math.floor((proxima - agora) / 1000));
     const min = String(Math.floor(resto / 60)).padStart(2, "0");
     const seg = String(resto % 60).padStart(2, "0");
