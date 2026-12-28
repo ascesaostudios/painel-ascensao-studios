@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Ascensão Studios</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: #0b1020; color: #f2f4ff; padding: 24px 16px 48px; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 8px; }
+  h1 { font-size: 1.9rem; letter-spacing: .5px; }
+  h1 span { color: #f5b942; }
+  .sub { color: #aab3d6; margin-top: 6px; }
+  .atualizado { text-align: center; color: #7f89b3; font-size: .9rem; margin: 14px 0 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: #151b33; border: 1px solid #26305a; border-radius: 16px; padding: 20px; }
+  .card.destaque { border-color: #f5b942; }
+  .rede { font-size: .85rem; text-transform: uppercase; letter-spacing: 1.5px; color: #aab3d6; }
+  .usuario { font-size: 1.15rem; font-weight: 700; margin: 4px 0 14px; }
+  .usuario a { color: inherit; text-decoration: none; }
+  .usuario a:hover { text-decoration: underline; }
+  .numero { font-size: 2.2rem; font-weight: 800; color: #f5b942; line-height: 1.1; }
+  .rotulo { color: #aab3d6; font-size: .9rem; margin-bottom: 12px; }
+  .linha { display: flex; justify-content: space-between; padding: 7px 0;
+           border-top: 1px solid #26305a; font-size: .95rem; }
+  .linha b { color: #fff; }
+  .sem-dados { color: #7f89b3; font-style: italic; }
+  .secao { margin-top: 28px; background: #151b33; border: 1px solid #26305a;
+           border-radius: 16px; padding: 20px; }
+  .secao h2 { font-size: 1.1rem; margin-bottom: 14px; }
+  .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+  .metrica .v { font-size: 1.5rem; font-weight: 800; }
+  .metrica .r { color: #aab3d6; font-size: .85rem; }
+  canvas { width: 100%; height: 140px; }
+  footer { text-align: center; color: #7f89b3; font-size: .85rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Ascensão <span>Studios</span></h1>
+    <p class="sub">Histórias de superação · painel das redes sociais</p>
+  </header>
+  <p class="atualizado" id="atualizado">Carregando números…</p>
+
+  <div class="grid" id="cartoes"></div>
+
+  <section class="secao" id="insta30" hidden>
+    <h2>Instagram nos últimos 30 dias <span id="periodo" style="color:#7f89b3;font-weight:400"></span></h2>
+    <div class="metricas" id="metricas"></div>
+  </section>
+
+  <section class="secao" id="grafico-secao" hidden>
+    <h2>Crescimento de seguidores no Instagram</h2>
+    <canvas id="grafico" width="800" height="280"></canvas>
+  </section>
+
+  <footer>Este painel se atualiza sozinho todo dia às 9h (horário de Brasília), direto no GitHub.</footer>
+</div>
+
+<script>
+const fmt = n => n == null ? null : Number(n).toLocaleString("pt-BR");
+
+function cartao(rede, usuario, url, numero, rotulo, linhas, destaque) {
+  const linhasHtml = linhas.map(([r, v]) =>
+    `<div class="linha"><span>${r}</span><b>${v == null ? "—" : fmt(v)}</b></div>`).join("");
+  return `<article class="card${destaque ? " destaque" : ""}">
+    <div class="rede">${rede}</div>
+    <div class="usuario"><a href="${url}" target="_blank" rel="noopener">${usuario}</a></div>
+    ${numero == null
+      ? `<div class="numero sem-dados" style="font-size:1.3rem">ainda sem dados</div><div class="rotulo">número público não lido ainda</div>`
+      : `<div class="numero">${fmt(numero)}</div><div class="rotulo">${rotulo}</div>`}
+    ${linhasHtml}
+  </article>`;
+}
+
+fetch("data.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    const data = new Date(d.atualizado_em + "T12:00:00");
+    document.getElementById("atualizado").textContent =
+      "Última atualização: " + data.toLocaleDateString("pt-BR");
+
+    document.getElementById("cartoes").innerHTML = [
+      cartao("Instagram", d.instagram.usuario, d.instagram.url,
+             d.instagram.seguidores, "seguidores",
+             [["Publicações", d.instagram.publicacoes]], true),
+      cartao("TikTok", d.tiktok.usuario, d.tiktok.url,
+             d.tiktok.seguidores, "seguidores",
+             [["Curtidas", d.tiktok.curtidas]]),
+      cartao("YouTube", d.youtube.usuario, d.youtube.url,
+             d.youtube.inscritos, "inscritos",
+             [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes]]),
+      cartao("Facebook", d.facebook.usuario, d.facebook.url,
+             d.facebook.seguidores, "seguidores", []),
+    ].join("");
+
+    const m = d.instagram.ultimos_30_dias;
+    if (m) {
+      document.getElementById("insta30").hidden = false;
+      document.getElementById("periodo").textContent = "(" + m.periodo + ")";
+      const itens = [
+        ["Views", m.views], ["Viewers", m.viewers],
+        ["Content interactions", m.interacoes], ["Likes", m.curtidas],
+        ["Comments", m.comentarios], ["Shares", m.compartilhamentos],
+        ["Saves", m.salvos], ["Net followers", "+" + fmt(m.novos_seguidores)],
+        ["Profile Visits", m.visitas_perfil],
+      ];
+      document.getElementById("metricas").innerHTML = itens.map(([r, v]) =>
+        `<div class="metrica"><div class="v">${typeof v === "string" ? v : fmt(v)}</div><div class="r">${r}</div></div>`).join("");
+    }
+
+    const hist = (d.historico || []).filter(h => h.instagram_seguidores != null);
+    if (hist.length > 1) {
+      document.getElementById("grafico-secao").hidden = false;
+      const c = document.getElementById("grafico"), ctx = c.getContext("2d");
+      const vals = hist.map(h => h.instagram_seguidores);
+      const min = Math.min(...vals), max = Math.max(...vals), faixa = Math.max(max - min, 1);
+      ctx.strokeStyle = "#f5b942"; ctx.lineWidth = 4; ctx.lineJoin = "round";
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = 30 + i * (c.width - 60) / (vals.length - 1);
+        const y = c.height - 30 - (v - min) / faixa * (c.height - 60);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.stroke();
+      ctx.fillStyle = "#aab3d6"; ctx.font = "26px system-ui";
+      ctx.fillText(fmt(vals[0]), 30, 34);
+      const ultimo = fmt(vals[vals.length - 1]);
+      ctx.fillText(ultimo, c.width - 30 - ctx.measureText(ultimo).width, 34);
+    }
+  })
+  .catch(() => {
+    document.getElementById("atualizado").textContent =
+      "Não foi possível carregar os números agora. Tente recarregar a página.";
+  });
+</script>
+</body>
+</html>
