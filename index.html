@@ -94,13 +94,6 @@
 
   <div class="grid" id="cartoes"></div>
 
-  <section class="secao" id="insta30" hidden>
-    <h2>📸 Instagram nos últimos 30 dias</h2>
-    <p class="nota" id="periodo"></p>
-    <div class="metricas" id="metricas"></div>
-    <div id="barras"></div>
-  </section>
-
   <section class="secao" id="grafico-secao" hidden>
     <h2>📈 Crescimento de seguidores no Instagram</h2>
     <p class="nota">A curva vai se formando dia a dia, conforme o robô guarda os números.</p>
@@ -176,28 +169,6 @@ fetch("data.json?v=" + Date.now())
       poe("totais-curt", d.curtidas_totais);
       poe("totais-com", d.comentarios_totais);
       poe("totais-comp", d.compartilhamentos_totais);
-    }
-
-    const m = d.instagram.ultimos_30_dias;
-    if (m) {
-      document.getElementById("insta30").hidden = false;
-      document.getElementById("periodo").textContent = "Período: " + m.periodo;
-      const itens = [
-        ["Visualizações", m.views], ["Espectadores", m.viewers],
-        ["Interações", m.interacoes], ["Curtidas", m.curtidas],
-        ["Comentários", m.comentarios], ["Compartilhamentos", m.compartilhamentos],
-        ["Salvos", m.salvos], ["Novos seguidores", "+" + fmt(m.novos_seguidores)],
-        ["Visitas ao perfil", m.visitas_perfil],
-      ];
-      document.getElementById("metricas").innerHTML = itens.map(([r, v]) =>
-        `<div class="metrica"><div class="v">${typeof v === "string" ? v : fmt(v)}</div><div class="r">${r}</div></div>`).join("");
-      const barras = [
-        ["Visualizações", m.views], ["Espectadores", m.viewers], ["Interações", m.interacoes],
-      ].filter(([, v]) => v);
-      const max = Math.max(...barras.map(([, v]) => v));
-      document.getElementById("barras").innerHTML = barras.map(([r, v]) =>
-        `<div class="barra"><div class="rot"><span>${r}</span><b>${fmt(v)}</b></div>
-         <div class="trilho"><div class="preenchimento" style="width:${Math.max(3, v / max * 100)}%"></div></div></div>`).join("");
     }
 
     const hist = (d.historico || []).filter(h => h.instagram_seguidores != null);
