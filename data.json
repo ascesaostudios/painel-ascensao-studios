@@ -1,0 +1,47 @@
+{
+  "atualizado_em": "2026-12-28",
+  "facebook": {
+    "seguidores": null,
+    "url": "https://www.facebook.com/share/1EsaWCxYW9/",
+    "usuario": "Ascensão Studios"
+  },
+  "historico": [
+    {
+      "data": "2026-12-28",
+      "instagram_seguidores": 1767,
+      "youtube_inscritos": 1,
+      "tiktok_seguidores": 2
+    }
+  ],
+  "instagram": {
+    "publicacoes": 2,
+    "seguidores": 1767,
+    "ultimos_30_dias": {
+      "comentarios": 554,
+      "compartilhamentos": 13,
+      "curtidas": 2816,
+      "interacoes": 3484,
+      "novos_seguidores": 1367,
+      "periodo": "28/11 a 27/12/2026",
+      "salvos": 74,
+      "viewers": 11220,
+      "views": 19454,
+      "visitas_perfil": 719
+    },
+    "url": "https://instagram.com/ascensao.studios",
+    "usuario": "@ascensao.studios"
+  },
+  "tiktok": {
+    "curtidas": 4,
+    "seguidores": 2,
+    "url": "https://tiktok.com/@ascensao.studios",
+    "usuario": "@ascensao.studios"
+  },
+  "youtube": {
+    "inscritos": 1,
+    "url": "https://youtube.com/@ascensao.studios",
+    "usuario": "@ascensao.studios",
+    "videos": 2,
+    "visualizacoes": 36
+  }
+}
