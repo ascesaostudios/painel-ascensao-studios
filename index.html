@@ -83,6 +83,9 @@
     <div class="metricas" style="margin-top:14px">
       <div class="metrica"><div class="v" id="totais-num">—</div><div class="r">👀 Visualizações totais</div></div>
       <div class="metrica"><div class="v" id="totais-seg">—</div><div class="r">👥 Seguidores somados</div></div>
+      <div class="metrica"><div class="v" id="totais-curt">—</div><div class="r">❤️ Curtidas totais</div></div>
+      <div class="metrica"><div class="v" id="totais-com">—</div><div class="r">💬 Comentários totais</div></div>
+      <div class="metrica"><div class="v" id="totais-comp">—</div><div class="r">🔁 Compartilhamentos</div></div>
     </div>
     <p class="nota" style="margin:14px 0 0">Soma do Instagram, TikTok, YouTube e Facebook.</p>
   </section>
@@ -137,24 +140,35 @@ fetch("data.json?v=" + Date.now())
       cartao("Instagram", "◎", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
              d.instagram.usuario, d.instagram.url, d.instagram.seguidores, "seguidores",
              [["Publicações", d.instagram.publicacoes],
-              ["Visualizações totais", d.instagram.visualizacoes_totais]]),
+              ["Visualizações totais", d.instagram.visualizacoes_totais],
+              ["Curtidas totais", d.instagram.curtidas_totais],
+              ["Comentários", d.instagram.comentarios_totais],
+              ["Compartilhamentos", d.instagram.compartilhamentos_totais]]),
       cartao("TikTok", "♪", "#111827",
              d.tiktok.usuario, d.tiktok.url, d.tiktok.seguidores, "seguidores",
-             [["Curtidas", d.tiktok.curtidas], ["Visualizações", d.tiktok.visualizacoes]]),
+             [["Curtidas", d.tiktok.curtidas], ["Visualizações", d.tiktok.visualizacoes],
+              ["Comentários", d.tiktok.comentarios],
+              ["Compartilhamentos", d.tiktok.compartilhamentos]]),
       cartao("YouTube", "▶", "#e62117",
              d.youtube.usuario, d.youtube.url, d.youtube.inscritos, "inscritos",
-             [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes]]),
+             [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes],
+              ["Curtidas", d.youtube.curtidas], ["Comentários", d.youtube.comentarios]]),
       cartao("Facebook", "f", "#1877f2",
              d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores",
-             [["Visualizações", d.facebook.visualizacoes]]),
+             [["Visualizações", d.facebook.visualizacoes],
+              ["Curtidas", d.facebook.curtidas], ["Comentários", d.facebook.comentarios]]),
     ].join("");
 
-    if (d.visualizacoes_totais != null || d.seguidores_totais != null) {
+    if (d.visualizacoes_totais != null || d.seguidores_totais != null ||
+        d.curtidas_totais != null || d.comentarios_totais != null ||
+        d.compartilhamentos_totais != null) {
       document.getElementById("totais").hidden = false;
-      if (d.visualizacoes_totais != null)
-        document.getElementById("totais-num").textContent = fmt(d.visualizacoes_totais);
-      if (d.seguidores_totais != null)
-        document.getElementById("totais-seg").textContent = fmt(d.seguidores_totais);
+      const poe = (id, v) => { if (v != null) document.getElementById(id).textContent = fmt(v); };
+      poe("totais-num", d.visualizacoes_totais);
+      poe("totais-seg", d.seguidores_totais);
+      poe("totais-curt", d.curtidas_totais);
+      poe("totais-com", d.comentarios_totais);
+      poe("totais-comp", d.compartilhamentos_totais);
     }
 
     const m = d.instagram.ultimos_30_dias;
