@@ -8,25 +8,25 @@
   "historico": [
     {
       "data": "2026-12-28",
-      "instagram_seguidores": 1767,
+      "instagram_seguidores": 1792,
       "youtube_inscritos": 1,
       "tiktok_seguidores": 2
     }
   ],
   "instagram": {
     "publicacoes": 2,
-    "seguidores": 1767,
+    "seguidores": 1792,
     "ultimos_30_dias": {
-      "comentarios": 554,
-      "compartilhamentos": 13,
-      "curtidas": 2816,
-      "interacoes": 3484,
+      "periodo": "28/11 a 28/12/2026",
+      "views": 24404,
+      "viewers": 12593,
+      "interacoes": 4340,
+      "curtidas": 3500,
+      "comentarios": 704,
+      "compartilhamentos": 17,
+      "salvos": 88,
       "novos_seguidores": 1367,
-      "periodo": "28/11 a 27/12/2026",
-      "salvos": 74,
-      "viewers": 11220,
-      "views": 19454,
-      "visitas_perfil": 719
+      "visitas_perfil": 0
     },
     "url": "https://instagram.com/ascensao.studios",
     "usuario": "@ascensao.studios"
