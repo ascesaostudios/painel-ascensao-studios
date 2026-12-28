@@ -70,7 +70,7 @@
     <h1>Ascensão <span>Studios</span></h1>
     <p class="sub">Histórias de superação que prendem do começo ao fim</p>
     <div class="selos">
-      <span class="selo">🤖 Atualiza sozinho <b>de hora em hora</b></span>
+      <span class="selo">🤖 Atualiza sozinho <b>a cada 30 minutos</b></span>
       <span class="selo" id="atualizado">Carregando números…</span>
       <span class="selo">⏳ Próxima atualização em <b id="contagem">--:--</b></span>
       <span class="selo">📺 Nova parte toda semana</span>
@@ -207,7 +207,7 @@ fetch("data.json?v=" + Date.now())
   function tick() {
     const agora = new Date();
     const proxima = new Date(agora);
-    proxima.setMinutes(60, 0, 0);
+    proxima.setMinutes(agora.getMinutes() < 30 ? 30 : 60, 0, 0);
     let resto = Math.max(0, Math.floor((proxima - agora) / 1000));
     const min = String(Math.floor(resto / 60)).padStart(2, "0");
     const seg = String(resto % 60).padStart(2, "0");
