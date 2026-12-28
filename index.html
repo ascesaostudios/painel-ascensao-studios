@@ -79,9 +79,12 @@
   </header>
 
   <section class="secao" id="totais" hidden style="text-align:center">
-    <h2>👀 Visualizações totais em todas as redes</h2>
-    <div class="numero" id="totais-num" style="margin-top:4px"></div>
-    <p class="nota" style="margin-bottom:0">Soma das visualizações de todas as publicações no Instagram, TikTok, YouTube e Facebook.</p>
+    <h2>🌎 Totais de todas as redes somadas</h2>
+    <div class="metricas" style="margin-top:14px">
+      <div class="metrica"><div class="v" id="totais-num">—</div><div class="r">👀 Visualizações totais</div></div>
+      <div class="metrica"><div class="v" id="totais-seg">—</div><div class="r">👥 Seguidores somados</div></div>
+    </div>
+    <p class="nota" style="margin:14px 0 0">Soma do Instagram, TikTok, YouTube e Facebook.</p>
   </section>
 
   <div class="grid" id="cartoes"></div>
@@ -146,9 +149,12 @@ fetch("data.json?v=" + Date.now())
              [["Visualizações", d.facebook.visualizacoes]]),
     ].join("");
 
-    if (d.visualizacoes_totais != null) {
+    if (d.visualizacoes_totais != null || d.seguidores_totais != null) {
       document.getElementById("totais").hidden = false;
-      document.getElementById("totais-num").textContent = fmt(d.visualizacoes_totais);
+      if (d.visualizacoes_totais != null)
+        document.getElementById("totais-num").textContent = fmt(d.visualizacoes_totais);
+      if (d.seguidores_totais != null)
+        document.getElementById("totais-seg").textContent = fmt(d.seguidores_totais);
     }
 
     const m = d.instagram.ultimos_30_dias;

@@ -310,6 +310,15 @@ def main():
     if partes:
         data["visualizacoes_totais"] = sum(partes)
 
+    # Seguidores somados das 4 redes.
+    segs = [data["instagram"].get("seguidores"),
+            data["tiktok"].get("seguidores"),
+            data["youtube"].get("inscritos"),
+            data["facebook"].get("seguidores")]
+    segs = [s for s in segs if isinstance(s, int)]
+    if segs:
+        data["seguidores_totais"] = sum(segs)
+
     today = date.today().isoformat()
     data["atualizado_em"] = today
     entry = {
@@ -318,6 +327,7 @@ def main():
         "youtube_inscritos": data["youtube"].get("inscritos"),
         "tiktok_seguidores": data["tiktok"].get("seguidores"),
         "visualizacoes_totais": data.get("visualizacoes_totais"),
+        "seguidores_totais": data.get("seguidores_totais"),
     }
     hist = [h for h in data.get("historico", []) if h.get("data") != today]
     hist.append(entry)
