@@ -73,6 +73,9 @@ def update_tiktok(data):
     m = re.search(r'"heartCount":(\d+)', html)
     if m:
         data["tiktok"]["curtidas"] = int(m.group(1))
+    m = re.search(r'"videoCount":(\d+)', html)
+    if m:
+        data["tiktok"]["videos"] = int(m.group(1))
     # Totais por vídeo: soma playCount, comentários e compartilhamentos
     # de cada vídeo do perfil, lidos do JSON embutido na página
     # (sem repetir o mesmo vídeo).
@@ -353,6 +356,7 @@ def update_facebook_oficial(data):
         tem_com = False
         vids = api(f"/{pagina['id']}/videos",
                    {"fields": "id", "limit": "100"}, tok=page_token)
+        data["facebook"]["videos"] = len(vids.get("data", []))
         for v in vids.get("data", []):
             vid = v.get("id")
             if not vid:

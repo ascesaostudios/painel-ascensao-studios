@@ -30,7 +30,8 @@
   .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--cor); }
   .topo { display: flex; align-items: center; gap: 10px; }
   .icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
-           background: var(--cor); font-weight: 800; font-size: 1.05rem; color: #fff; flex: none; }
+           background: #fff; font-weight: 800; font-size: 1.05rem; color: #fff; flex: none; }
+  .icone img { width: 24px; height: 24px; display: block; }
   .rede { font-size: .8rem; text-transform: uppercase; letter-spacing: 1.6px; color: #aeb9e6; }
   .usuario { font-weight: 700; font-size: 1.05rem; }
   .usuario a { color: inherit; text-decoration: none; }
@@ -137,26 +138,31 @@ fetch("data.json?v=" + Date.now())
       "🕐 Última atualização: <b>" + data.toLocaleDateString("pt-BR") + "</b>";
 
     document.getElementById("cartoes").innerHTML = [
-      cartao("Instagram", "◎", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
+      cartao("Instagram", '<img src="https://cdn.simpleicons.org/instagram" alt="Instagram">', "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
              d.instagram.usuario, d.instagram.url, d.instagram.seguidores, "seguidores",
              [["Publicações", d.instagram.publicacoes],
-              ["Visualizações totais", d.instagram.visualizacoes_totais],
-              ["Curtidas totais", d.instagram.curtidas_totais],
+              ["Visualizações", d.instagram.visualizacoes_totais],
+              ["Curtidas", d.instagram.curtidas_totais],
               ["Comentários", d.instagram.comentarios_totais],
               ["Compartilhamentos", d.instagram.compartilhamentos_totais]]),
-      cartao("TikTok", "♪", "#111827",
+      cartao("TikTok", '<img src="https://cdn.simpleicons.org/tiktok" alt="TikTok">', "#111827",
              d.tiktok.usuario, d.tiktok.url, d.tiktok.seguidores, "seguidores",
-             [["Curtidas", d.tiktok.curtidas], ["Visualizações", d.tiktok.visualizacoes],
+             [["Vídeos", d.tiktok.videos],
+              ["Visualizações", d.tiktok.visualizacoes],
+              ["Curtidas", d.tiktok.curtidas],
               ["Comentários", d.tiktok.comentarios],
               ["Compartilhamentos", d.tiktok.compartilhamentos]]),
-      cartao("YouTube", "▶", "#e62117",
+      cartao("YouTube", '<img src="https://cdn.simpleicons.org/youtube" alt="YouTube">', "#e62117",
              d.youtube.usuario, d.youtube.url, d.youtube.inscritos, "inscritos",
              [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes],
-              ["Curtidas", d.youtube.curtidas], ["Comentários", d.youtube.comentarios]]),
-      cartao("Facebook", "f", "#1877f2",
+              ["Curtidas", d.youtube.curtidas], ["Comentários", d.youtube.comentarios],
+              ["Compartilhamentos", d.youtube.compartilhamentos]]),
+      cartao("Facebook", '<img src="https://cdn.simpleicons.org/facebook" alt="Facebook">', "#1877f2",
              d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores",
-             [["Visualizações", d.facebook.visualizacoes],
-              ["Curtidas", d.facebook.curtidas], ["Comentários", d.facebook.comentarios]]),
+             [["Vídeos", d.facebook.videos],
+              ["Visualizações", d.facebook.visualizacoes],
+              ["Curtidas", d.facebook.curtidas], ["Comentários", d.facebook.comentarios],
+              ["Compartilhamentos", d.facebook.compartilhamentos]]),
     ].join("");
 
     if (d.visualizacoes_totais != null || d.seguidores_totais != null ||
