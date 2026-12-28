@@ -92,7 +92,7 @@ def update_instagram_oficial(data):
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
     if not token:
         raise RuntimeError("sem chave oficial configurada")
-    base = "https://graph.instagram.com/v26.0"
+    base = "https://graph.facebook.com/v26.0"
 
     def api(path, params):
         qs = urllib.parse.urlencode({**params, "access_token": token})
@@ -100,13 +100,13 @@ def update_instagram_oficial(data):
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8", "ignore"))
 
-    me = api("/me", {"fields": "user_id,username,followers_count,media_count"})
+    me = api("/17841447903943664", {"fields": "id,username,followers_count,media_count"})
     if me.get("followers_count") is not None:
         data["instagram"]["seguidores"] = me["followers_count"]
     if me.get("media_count") is not None:
         data["instagram"]["publicacoes"] = me["media_count"]
 
-    ig_id = me.get("user_id") or "me"
+    ig_id = me.get("id") or "me"
     agora = int(time.time())
     metricas = "views,reach,accounts_engaged,total_interactions,likes,comments,shares,saves,profile_links_taps"
     resp = api(f"/{ig_id}/insights", {
