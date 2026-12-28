@@ -1,6 +1,6 @@
 # Painel Ascensão Studios
 
-Painel das redes sociais da **Ascensão Studios**, hospedado no GitHub e atualizado sozinho todo dia às 9h (horário de Brasília).
+Painel das redes sociais da **Ascensão Studios**, hospedado no GitHub e atualizado sozinho de hora em hora.
 
 ## Redes
 
