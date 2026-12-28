@@ -3,45 +3,65 @@
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
-    "usuario": "Ascensão Studios"
+    "usuario": "Ascensão Studios",
+    "videos": 4,
+    "curtidas": 27,
+    "comentarios": 2
   },
   "historico": [
     {
       "data": "2026-12-28",
-      "instagram_seguidores": 1817,
+      "instagram_seguidores": 1833,
       "youtube_inscritos": 1,
-      "tiktok_seguidores": 2
+      "tiktok_seguidores": 2,
+      "visualizacoes_totais": 23121,
+      "seguidores_totais": 1842,
+      "curtidas_totais": 3404,
+      "comentarios_totais": 702,
+      "compartilhamentos_totais": 17
     }
   ],
   "instagram": {
     "publicacoes": 2,
-    "seguidores": 1817,
+    "seguidores": 1833,
     "ultimos_30_dias": {
       "periodo": "28/11 a 28/12/2026",
-      "views": 24759,
-      "viewers": 12751,
-      "interacoes": 4405,
-      "curtidas": 3543,
-      "comentarios": 714,
+      "views": 25014,
+      "viewers": 12858,
+      "interacoes": 4445,
+      "curtidas": 3576,
+      "comentarios": 720,
       "compartilhamentos": 17,
-      "salvos": 89,
+      "salvos": 90,
       "novos_seguidores": 1367,
       "visitas_perfil": 0
     },
     "url": "https://instagram.com/ascensao.studios",
-    "usuario": "@ascensao.studios"
+    "usuario": "@ascensao.studios",
+    "visualizacoes_totais": 23095,
+    "curtidas_totais": 3372,
+    "comentarios_totais": 697,
+    "compartilhamentos_totais": 17
   },
   "tiktok": {
     "curtidas": 4,
     "seguidores": 2,
     "url": "https://tiktok.com/@ascensao.studios",
-    "usuario": "@ascensao.studios"
+    "usuario": "@ascensao.studios",
+    "videos": 2
   },
   "youtube": {
     "inscritos": 1,
     "url": "https://youtube.com/@ascensao.studios",
     "usuario": "@ascensao.studios",
-    "videos": 2,
-    "visualizacoes": 26
-  }
+    "videos": 1,
+    "visualizacoes": 26,
+    "curtidas": 1,
+    "comentarios": 3
+  },
+  "visualizacoes_totais": 23121,
+  "seguidores_totais": 1842,
+  "curtidas_totais": 3404,
+  "comentarios_totais": 702,
+  "compartilhamentos_totais": 17
 }
