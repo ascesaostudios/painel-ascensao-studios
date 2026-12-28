@@ -142,16 +142,16 @@ fetch("data.json?v=" + Date.now())
       document.getElementById("insta30").hidden = false;
       document.getElementById("periodo").textContent = "Período: " + m.periodo;
       const itens = [
-        ["Views", m.views], ["Viewers", m.viewers],
-        ["Content interactions", m.interacoes], ["Likes", m.curtidas],
-        ["Comments", m.comentarios], ["Shares", m.compartilhamentos],
-        ["Saves", m.salvos], ["Net followers", "+" + fmt(m.novos_seguidores)],
-        ["Profile Visits", m.visitas_perfil],
+        ["Visualizações", m.views], ["Espectadores", m.viewers],
+        ["Interações", m.interacoes], ["Curtidas", m.curtidas],
+        ["Comentários", m.comentarios], ["Compartilhamentos", m.compartilhamentos],
+        ["Salvos", m.salvos], ["Novos seguidores", "+" + fmt(m.novos_seguidores)],
+        ["Visitas ao perfil", m.visitas_perfil],
       ];
       document.getElementById("metricas").innerHTML = itens.map(([r, v]) =>
         `<div class="metrica"><div class="v">${typeof v === "string" ? v : fmt(v)}</div><div class="r">${r}</div></div>`).join("");
       const barras = [
-        ["Views", m.views], ["Viewers", m.viewers], ["Content interactions", m.interacoes],
+        ["Visualizações", m.views], ["Espectadores", m.viewers], ["Interações", m.interacoes],
       ].filter(([, v]) => v);
       const max = Math.max(...barras.map(([, v]) => v));
       document.getElementById("barras").innerHTML = barras.map(([r, v]) =>
