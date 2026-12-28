@@ -1,20 +1,46 @@
-# Painel Ascensão Studios
+<div align="center">
 
-Painel das redes sociais da **Ascensão Studios**, hospedado no GitHub e atualizado sozinho de hora em hora.
+# 🎬 Ascensão Studios
 
-## Redes
+### Histórias de superação que prendem do começo ao fim
 
-- Instagram: [@ascensao.studios](https://instagram.com/ascensao.studios)
-- TikTok: [@ascensao.studios](https://tiktok.com/@ascensao.studios)
-- YouTube: [@ascensao.studios](https://youtube.com/@ascensao.studios)
-- Facebook: [Ascensão Studios](https://www.facebook.com/share/1EsaWCxYW9/)
-- Todas as redes: [linktr.ee/ascensao.studios](https://linktr.ee/ascensao.studios)
+[![Painel ao vivo](https://img.shields.io/badge/📊_ABRIR_O_PAINEL-ao_vivo-f5b942?style=for-the-badge)](https://ascesaostudios.github.io/painel-ascensao-studios/)
 
-## Como funciona
+[![Instagram](https://img.shields.io/badge/Instagram-@ascensao.studios-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/ascensao.studios)
+[![TikTok](https://img.shields.io/badge/TikTok-@ascensao.studios-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://tiktok.com/@ascensao.studios)
+[![YouTube](https://img.shields.io/badge/YouTube-@ascensao.studios-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@ascensao.studios)
+[![Facebook](https://img.shields.io/badge/Facebook-Ascensão_Studios-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://www.facebook.com/share/1EsaWCxYW9/)
 
-- `index.html` — a página do painel (GitHub Pages)
-- `data.json` — os números mostrados no painel, com histórico dia a dia
-- `scripts/atualizar.py` — busca os números públicos das redes
-- `.github/workflows/atualizar.yml` — robô do GitHub Actions que roda o script todo dia e salva a atualização
+</div>
 
-Se uma rede bloquear a leitura num dia, o painel mantém o último número conhecido em vez de apagar.
+---
+
+## 📊 Painel das redes sociais
+
+Este repositório guarda o **painel oficial da Ascensão Studios**, que mostra os números de todas as redes em um só lugar:
+
+### 👉 [ascesaostudios.github.io/painel-ascensao-studios](https://ascesaostudios.github.io/painel-ascensao-studios/)
+
+🤖 Um robô do GitHub Actions atualiza os números **sozinho, de hora em hora** — seguidores, inscritos, visualizações e os insights oficiais do Instagram.
+
+| Rede | Conta | O que o robô lê |
+|---|---|---|
+| 📸 Instagram | [@ascensao.studios](https://instagram.com/ascensao.studios) | Seguidores + insights oficiais (Views, interações, visitas) |
+| 🎵 TikTok | [@ascensao.studios](https://tiktok.com/@ascensao.studios) | Seguidores e curtidas |
+| ▶️ YouTube | [@ascensao.studios](https://youtube.com/@ascensao.studios) | Inscritos, vídeos e visualizações oficiais |
+| 👍 Facebook | [Ascensão Studios](https://www.facebook.com/share/1EsaWCxYW9/) | Seguidores da Página |
+
+## 🎬 Sobre a Ascensão Studios
+
+Minisséries de **superação, drama e reviravoltas**, com uma parte nova toda semana.
+Comece pela Parte 1 e acompanhe a jornada do Rafael, o menino que conserta celulares.
+
+🌐 Todas as redes: [linktr.ee/ascensao.studios](https://linktr.ee/ascensao.studios)
+
+---
+
+<div align="center">
+
+**Ascensão Studios** · Histórias de Superação
+
+</div>
