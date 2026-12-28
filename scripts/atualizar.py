@@ -162,10 +162,41 @@ def update_youtube_oficial(data):
         data["youtube"]["visualizacoes"] = int(stats["viewCount"])
 
 
+def update_facebook_oficial(data):
+    """Seguidores da Página do Facebook via API da Meta, usando a chave
+    guardada no cofre do GitHub (Secret FB_ACCESS_TOKEN)."""
+    token = os.environ.get("FB_ACCESS_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("sem chave oficial configurada")
+
+    def api(path, params, tok=token):
+        qs = urllib.parse.urlencode({**params, "access_token": tok})
+        req = urllib.request.Request(
+            f"https://graph.facebook.com/v26.0{path}?{qs}", headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
+
+    contas = api("/me/accounts", {"fields": "id,name,access_token,followers_count,fan_count"})
+    paginas = contas.get("data") or []
+    pagina = next((p for p in paginas if "ascens" in (p.get("name") or "").lower()),
+                  paginas[0] if paginas else None)
+    if not pagina:
+        raise RuntimeError("nenhuma Página encontrada para esta chave")
+    seguidores = pagina.get("followers_count", pagina.get("fan_count"))
+    if seguidores is None and pagina.get("access_token"):
+        detalhe = api(f"/{pagina['id']}", {"fields": "followers_count,fan_count"},
+                      tok=pagina["access_token"])
+        seguidores = detalhe.get("followers_count", detalhe.get("fan_count"))
+    if seguidores is not None:
+        data["facebook"]["seguidores"] = int(seguidores)
+    if pagina.get("name"):
+        data["facebook"]["usuario"] = pagina["name"]
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     for name, fn in [("youtube", update_youtube), ("tiktok", update_tiktok),
-                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial), ("youtube oficial", update_youtube_oficial)]:
+                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial), ("youtube oficial", update_youtube_oficial), ("facebook oficial", update_facebook_oficial)]:
         try:
             fn(data)
             print(f"{name}: atualizado")
