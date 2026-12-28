@@ -5,7 +5,10 @@ Roda todo dia no GitHub Actions. Se uma rede bloquear a leitura,
 mantém o último número conhecido em vez de apagar.
 """
 import json
+import os
 import re
+import time
+import urllib.parse
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -83,10 +86,61 @@ def update_instagram(data):
     data["instagram"]["publicacoes"] = user["edge_owner_to_timeline_media"]["count"]
 
 
+def update_instagram_oficial(data):
+    """Insights oficiais via API da Meta, usando a chave guardada
+    no cofre do GitHub (Secret IG_ACCESS_TOKEN). Sem a chave, não faz nada."""
+    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
+    if not token:
+        raise RuntimeError("sem chave oficial configurada")
+    base = "https://graph.instagram.com/v26.0"
+
+    def api(path, params):
+        qs = urllib.parse.urlencode({**params, "access_token": token})
+        req = urllib.request.Request(f"{base}{path}?{qs}", headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
+
+    me = api("/me", {"fields": "user_id,username,followers_count,media_count"})
+    if me.get("followers_count") is not None:
+        data["instagram"]["seguidores"] = me["followers_count"]
+    if me.get("media_count") is not None:
+        data["instagram"]["publicacoes"] = me["media_count"]
+
+    ig_id = me.get("user_id") or "me"
+    agora = int(time.time())
+    metricas = "views,reach,accounts_engaged,total_interactions,likes,comments,shares,saves,profile_links_taps"
+    resp = api(f"/{ig_id}/insights", {
+        "metric": metricas, "period": "day", "metric_type": "total_value",
+        "since": agora - 30 * 86400, "until": agora,
+    })
+    valores = {}
+    for item in resp.get("data", []):
+        total = (item.get("total_value") or {}).get("value")
+        if total is not None:
+            valores[item.get("name")] = total
+    if valores:
+        from datetime import date, timedelta
+        fim = date.today()
+        ini = fim - timedelta(days=30)
+        antigo = data["instagram"].get("ultimos_30_dias", {})
+        data["instagram"]["ultimos_30_dias"] = {
+            "periodo": f"{ini.strftime('%d/%m')} a {fim.strftime('%d/%m/%Y')}",
+            "views": valores.get("views", antigo.get("views")),
+            "viewers": valores.get("reach", antigo.get("viewers")),
+            "interacoes": valores.get("total_interactions", antigo.get("interacoes")),
+            "curtidas": valores.get("likes", antigo.get("curtidas")),
+            "comentarios": valores.get("comments", antigo.get("comentarios")),
+            "compartilhamentos": valores.get("shares", antigo.get("compartilhamentos")),
+            "salvos": valores.get("saves", antigo.get("salvos")),
+            "novos_seguidores": antigo.get("novos_seguidores"),
+            "visitas_perfil": valores.get("profile_links_taps", antigo.get("visitas_perfil")),
+        }
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     for name, fn in [("youtube", update_youtube), ("tiktok", update_tiktok),
-                     ("instagram", update_instagram)]:
+                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial)]:
         try:
             fn(data)
             print(f"{name}: atualizado")
