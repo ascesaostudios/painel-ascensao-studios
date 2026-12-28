@@ -137,10 +137,35 @@ def update_instagram_oficial(data):
         }
 
 
+def update_youtube_oficial(data):
+    """Números oficiais do YouTube via API do Google, usando a chave
+    guardada no cofre do GitHub (Secret YT_API_KEY)."""
+    key = os.environ.get("YT_API_KEY", "").strip()
+    if not key:
+        raise RuntimeError("sem chave oficial configurada")
+    qs = urllib.parse.urlencode({
+        "part": "statistics", "forHandle": "@ascensao.studios", "key": key,
+    })
+    req = urllib.request.Request(
+        f"https://www.googleapis.com/youtube/v3/channels?{qs}", headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        payload = json.loads(resp.read().decode("utf-8", "ignore"))
+    items = payload.get("items") or []
+    if not items:
+        raise RuntimeError("canal não encontrado pela API")
+    stats = items[0].get("statistics", {})
+    if stats.get("subscriberCount") is not None:
+        data["youtube"]["inscritos"] = int(stats["subscriberCount"])
+    if stats.get("videoCount") is not None:
+        data["youtube"]["videos"] = int(stats["videoCount"])
+    if stats.get("viewCount") is not None:
+        data["youtube"]["visualizacoes"] = int(stats["viewCount"])
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
     for name, fn in [("youtube", update_youtube), ("tiktok", update_tiktok),
-                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial)]:
+                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial), ("youtube oficial", update_youtube_oficial)]:
         try:
             fn(data)
             print(f"{name}: atualizado")
