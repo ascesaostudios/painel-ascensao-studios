@@ -356,7 +356,23 @@ def update_facebook_oficial(data):
         tem_com = False
         vids = api(f"/{pagina['id']}/videos",
                    {"fields": "id", "limit": "100"}, tok=page_token)
-        data["facebook"]["videos"] = len(vids.get("data", []))
+        # "Vídeos" do cartão = publicações de vídeo já publicadas.
+        # A lista de vídeos da API também conta itens que não aparecem
+        # no feed (rascunho, vídeo de capa etc.), por isso a contagem
+        # oficial é pelas publicações da Página.
+        try:
+            posts = api(f"/{pagina['id']}/published_posts",
+                        {"fields": "attachments{media_type}", "limit": "100"},
+                        tok=page_token)
+            n_videos = 0
+            for post in posts.get("data", []):
+                for att in (post.get("attachments") or {}).get("data", []):
+                    if att.get("media_type") == "video":
+                        n_videos += 1
+                        break
+            data["facebook"]["videos"] = n_videos
+        except Exception:
+            data["facebook"]["videos"] = len(vids.get("data", []))
         for v in vids.get("data", []):
             vid = v.get("id")
             if not vid:
