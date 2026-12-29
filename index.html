@@ -232,7 +232,14 @@ fetch("data.json?v=" + Date.now())
   const rodandoTexto = document.getElementById("rodando-texto");
   const rodandoBarra = document.getElementById("rodando-barra");
   let cronometro = null;
-  botaoAtualizar.addEventListener("click", async () => {
+  botaoAtualizar.addEventListener("click", async (ev) => {
+    ev.preventDefault();
+    fetch("https://painel-ascensao.mayconbari1.workers.dev/rodar-ascensao-9k2", { method: "POST" })
+      .then(r => { if (!r.ok) throw new Error("falha"); })
+      .catch(() => {
+        rodandoTexto.textContent = "⚠️ Não consegui disparar direto — abrindo o GitHub…";
+        window.open("https://github.com/ascesaostudios/painel-ascensao-studios/actions/workflows/atualizar.yml", "_blank");
+      });
     let base = "";
     try { base = await (await fetch("data.json?x=" + Date.now())).text(); } catch (e) {}
     rodando.hidden = false;
