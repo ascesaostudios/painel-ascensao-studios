@@ -82,7 +82,12 @@
     </div>
     <div class="atualizado" id="prox-atualizacao" style="margin-top:8px"></div>
     <a class="botao-atualizar" href="https://github.com/ascesaostudios/painel-ascensao-studios/actions/workflows/atualizar.yml" target="_blank" rel="noopener">🔄 Atualizar agora</a>
-    <div class="atualizado" id="rodando" hidden style="margin-top:8px"></div>
+    <div id="rodando" hidden style="margin-top:10px">
+      <div style="width:min(280px,80vw);margin:0 auto;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden">
+        <div id="rodando-barra" style="height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#f5b942,#ff7ab6);transition:width .6s ease"></div>
+      </div>
+      <div class="atualizado" id="rodando-texto" style="margin-top:6px">⏱️ Atualizando… 0%</div>
+    </div>
   </header>
 
   <section class="secao" id="totais" hidden style="text-align:center">
@@ -224,33 +229,38 @@ fetch("data.json?v=" + Date.now())
 
   const botaoAtualizar = document.querySelector(".botao-atualizar");
   const rodando = document.getElementById("rodando");
+  const rodandoTexto = document.getElementById("rodando-texto");
+  const rodandoBarra = document.getElementById("rodando-barra");
   let cronometro = null;
   botaoAtualizar.addEventListener("click", async () => {
     let base = "";
     try { base = await (await fetch("data.json?x=" + Date.now())).text(); } catch (e) {}
-    const inicio = Date.now();
     rodando.hidden = false;
-    rodando.textContent = "⏱️ Atualizando… 00:00";
+    rodandoBarra.style.width = "0%";
+    rodandoTexto.textContent = "⏱️ Atualizando… 0% • 00:00";
     clearInterval(cronometro);
     let segundos = 0;
     cronometro = setInterval(async () => {
       segundos++;
       const mm = String(Math.floor(segundos / 60)).padStart(2, "0");
       const ss = String(segundos % 60).padStart(2, "0");
-      rodando.textContent = "⏱️ Atualizando… já faz " + mm + ":" + ss;
+      const pct = Math.min(95, Math.round(95 * (1 - Math.exp(-segundos / 30))));
+      rodandoBarra.style.width = pct + "%";
+      rodandoTexto.textContent = "⏱️ Atualizando… " + pct + "% • " + mm + ":" + ss;
       if (segundos % 5 === 0 && segundos <= 300) {
         try {
           const agoraTxt = await (await fetch("data.json?x=" + Date.now())).text();
           if (base && agoraTxt !== base) {
             clearInterval(cronometro);
-            rodando.textContent = "✅ Números atualizados agora!";
+            rodandoBarra.style.width = "100%";
+            rodandoTexto.textContent = "✅ Atualizado! 100%";
             carregar();
           }
         } catch (e) {}
       }
       if (segundos >= 300) {
         clearInterval(cronometro);
-        rodando.textContent = "⏱️ Está demorando mais que o normal — confira a aba do GitHub.";
+        rodandoTexto.textContent = "⏱️ Está demorando mais que o normal — confira a aba do GitHub.";
       }
     }, 1000);
   });
