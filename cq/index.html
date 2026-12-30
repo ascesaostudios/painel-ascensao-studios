@@ -52,6 +52,21 @@ h2{letter-spacing:.3px}
 input[type=number]{font-size:16px!important;min-height:44px}
 button{min-height:48px;font-size:16px}
 #distancia{font-size:15px;color:#f5c451;font-weight:700;margin-top:8px}
+:root{--bg:#07080A;--s1:#101216;--s2:#15181E;--s3:#1B1F27;--txt:#F4F1EA;--mut:#B8BCC6;--gold:#C9A45C;--gold2:#E3C27A}
+body{background:var(--bg)!important;color:var(--txt)!important;font-family:Inter,system-ui,-apple-system,sans-serif!important}
+.card{background:var(--s1)!important;border:1px solid #232833!important;border-radius:18px!important;box-shadow:0 1px 2px rgba(0,0,0,.4)!important}
+h1{font-size:clamp(30px,4vw,44px)!important;letter-spacing:-.02em}
+.tab{background:var(--s2)!important;border:1px solid #232833!important;border-radius:14px!important;min-height:84px;transition:all .18s cubic-bezier(.22,1,.36,1)}
+.tab.on{border-color:var(--gold)!important;box-shadow:inset 0 -2px 0 var(--gold)}
+.tab .n{font-family:ui-monospace,monospace;font-size:12px;color:var(--gold2)}
+.tab .v{font-variant-numeric:tabular-nums;font-weight:650}
+input,textarea,select{background:var(--s3)!important;color:var(--txt)!important;border:1px solid #2b3242!important;border-radius:12px!important}
+input:focus,textarea:focus{outline:2px solid #8B9DFF;outline-offset:2px}
+button{background:linear-gradient(180deg,var(--gold2),var(--gold))!important;color:#17130a!important;font-weight:650;border-radius:14px!important;border:0}
+.badge{border:1px solid #3a3320!important;color:var(--gold2)!important;background:#14120c!important}
+#media{font-size:64px!important;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+@media(max-width:640px){.tabs{flex-wrap:nowrap;overflow-x:auto}.tab{min-width:132px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
 <header><div class="logo">ASCENSÃO STUDIOS</div><h1>🏆 Qualidade SIGQ-AS</h1>
 <div class="sub">Sistema Integrado de Gestão e Controle de Qualidade<br>Para todas as séries da Ascensão Studios · Qualidade antes de velocidade.</div>
