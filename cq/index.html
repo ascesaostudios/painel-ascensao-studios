@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQ — Controle de Qualidade | Ascensão Studios</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0b1226;color:#eef1f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:20px 16px 60px}
+  .wrap{max-width:760px;margin:0 auto}
+  h1{font-size:26px;color:#f5c451}
+  .sub{color:#a9b4d0;margin:6px 0 20px;font-size:15px}
+  .card{background:#141e3d;border:1px solid #26335e;border-radius:16px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:#a9b4d0;margin:12px 0 6px}
+  input,select,textarea{width:100%;background:#0b1226;border:1px solid #2c3a6b;border-radius:10px;color:#eef1f8;padding:11px;font-size:16px}
+  .crit{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1e2a52}
+  .crit:last-child{border-bottom:none}
+  .crit span{flex:1;font-size:15px}
+  .crit input{width:76px;text-align:center}
+  .falha{display:flex;gap:10px;align-items:flex-start;background:#2a1430;border:1px solid #5e2650;border-radius:12px;padding:14px;margin-top:14px}
+  .falha input{width:auto;margin-top:3px;transform:scale(1.4)}
+  .nota{font-size:44px;font-weight:800;text-align:center}
+  .status{text-align:center;font-size:22px;font-weight:800;padding:10px;border-radius:12px;margin-top:8px}
+  .ok{background:#123d2a;color:#4ade80}
+  .bad{background:#3d1220;color:#fb7185}
+  button{width:100%;background:#f5c451;color:#141414;border:none;border-radius:12px;padding:15px;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer}
+  button.sec{background:#26335e;color:#eef1f8}
+  .hist-item{background:#0b1226;border:1px solid #26335e;border-radius:12px;padding:12px;margin-top:10px;font-size:14px;white-space:pre-wrap}
+  .mini{font-size:12px;color:#7d8ab0;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎬 CQ — Controle de Qualidade</h1>
+  <p class="sub">Ascensão Studios · Do Lixo ao Topo · Nota mínima 90/100. Qualidade antes de velocidade.</p>
+
+  <div class="card">
+    <label>Parte / Episódio</label>
+    <input id="parte" placeholder="Ex.: Parte 3 — A ideia roubada">
+    <label>Cena</label>
+    <input id="cena" placeholder="Ex.: Cena 1 — A ligação misteriosa">
+    <label>Quem avaliou</label>
+    <select id="avaliador"><option>Caju</option><option>Ipê</option><option>Maycon</option><option>Cacau</option></select>
+  </div>
+
+  <div class="card" id="criterios"></div>
+
+  <div class="card">
+    <div class="falha">
+      <input type="checkbox" id="falhaGrave">
+      <div><strong>Falha grave</strong><br><small style="color:#d8a9c8">Identidade do personagem, continuidade, fala ou sincronização. Reprova direto, independente da nota.</small></div>
+    </div>
+    <label>Problemas encontrados</label>
+    <textarea id="problemas" rows="3" placeholder="O que está errado na cena"></textarea>
+    <label>Correções realizadas / necessárias</label>
+    <textarea id="correcoes" rows="3" placeholder="Correção antes de gastar crédito repetindo a cena"></textarea>
+  </div>
+
+  <div class="card">
+    <div class="nota" id="nota">0/100</div>
+    <div class="status bad" id="status">REPROVADA</div>
+    <button onclick="salvar()">Salvar avaliação</button>
+    <button class="sec" onclick="copiar()">Copiar relatório</button>
+    <p class="mini">As avaliações ficam salvas neste aparelho/navegador.</p>
+  </div>
+
+  <div class="card">
+    <strong>Histórico de avaliações</strong>
+    <div id="historico"></div>
+  </div>
+</div>
+
+<script>
+const CRITERIOS=["Fidelidade dos personagens","Naturalidade dos movimentos","Qualidade das expressões","Sincronização de voz","Continuidade","Qualidade visual","Qualidade sonora","Fidelidade ao roteiro","Qualidade técnica","Impacto emocional"];
+const box=document.getElementById('criterios');
+CRITERIOS.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='crit';
+  d.innerHTML=`<span>${c}</span><input type="number" min="0" max="10" value="0" id="n${i}" oninput="calc()">`;
+  box.appendChild(d);
+});
+function notas(){return CRITERIOS.map((_,i)=>Math.max(0,Math.min(10,+document.getElementById('n'+i).value||0)))}
+function calc(){
+  const total=notas().reduce((a,b)=>a+b,0);
+  const falha=document.getElementById('falhaGrave').checked;
+  const aprovada=total>=90&&!falha;
+  document.getElementById('nota').textContent=total+'/100';
+  const s=document.getElementById('status');
+  s.textContent=aprovada?'✅ APROVADA':'❌ REPROVADA'+(falha?' (falha grave)':'');
+  s.className='status '+(aprovada?'ok':'bad');
+  return{total,aprovada};
+}
+document.getElementById('falhaGrave').addEventListener('change',calc);
+function relatorio(){
+  const{total,aprovada}=calc();const ns=notas();
+  let t=`🎬 RELATÓRIO CQ — ASCENSÃO STUDIOS\n`;
+  t+=`Parte: ${document.getElementById('parte').value||'-'}\n`;
+  t+=`Cena: ${document.getElementById('cena').value||'-'}\n`;
+  t+=`Avaliador: ${document.getElementById('avaliador').value}\n`;
+  t+=`Data: ${new Date().toLocaleString('pt-BR')}\n\n`;
+  CRITERIOS.forEach((c,i)=>t+=`${c}: ${ns[i]}/10\n`);
+  t+=`\nNota final: ${total}/100 (mínimo 90)\n`;
+  t+=`Falha grave: ${document.getElementById('falhaGrave').checked?'SIM':'não'}\n`;
+  t+=`Problemas: ${document.getElementById('problemas').value||'-'}\n`;
+  t+=`Correções: ${document.getElementById('correcoes').value||'-'}\n`;
+  t+=`Status: ${aprovada?'APROVADA ✅':'REPROVADA ❌'}`;
+  return t;
+}
+function salvar(){
+  const lista=JSON.parse(localStorage.getItem('cq-ascensao')||'[]');
+  lista.unshift(relatorio());
+  localStorage.setItem('cq-ascensao',JSON.stringify(lista));
+  render();alert('Avaliação salva!');
+}
+function copiar(){
+  navigator.clipboard.writeText(relatorio()).then(()=>alert('Relatório copiado! Cola no mural da Central ou manda no WhatsApp.'));
+}
+function render(){
+  const lista=JSON.parse(localStorage.getItem('cq-ascensao')||'[]');
+  document.getElementById('historico').innerHTML=lista.length?lista.map(r=>`<div class="hist-item">${r.replace(/</g,'&lt;')}</div>`).join(''):'<p class="mini">Nenhuma avaliação ainda.</p>';
+}
+calc();render();
+</script>
+</body>
+</html>
