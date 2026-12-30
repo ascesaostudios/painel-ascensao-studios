@@ -118,13 +118,13 @@ button{border-radius:6px!important;background:#C9A227!important;color:#0B0D10!im
 <footer>Ascensão Studios · SIGQ-AS v1.0<br>Caju escreve e produz · Cacau registra e avalia · Ipê relata · Maycon decide</footer>
 </div>
 <script>
-const SIS=[{n:"S1",t:"Roteiros",c:[["Originalidade",15],["Estrutura narrativa",15],["Desenvolvimento dos personagens",15],["Qualidade dos diálogos",10],["Impacto emocional",15],["Continuidade narrativa",10],["Ritmo e retenção",10],["Clareza e execução",10]]}];
+const SIS=[{n:"S1",t:"Roteiros",c:[["Originalidade e Criatividade",20],["Desenvolvimento da História",20],["Qualidade dos Diálogos",20],["Desenvolvimento dos Personagens",20],["Impacto e Engajamento",20]]}];
 let atual=0;const notas=SIS.map(s=>s.c.map(()=>0));
 function notaSis(i){return Math.round(notas[i].reduce((a,v,j)=>a+v*SIS[i].c[j][1]/10,0)*10)/10;}
 function renderTabs(){document.getElementById('tabs').innerHTML=SIS.map((s,i)=>'<div class="tab'+(i===atual?' on':'')+'" onclick="trocar('+i+')"><div class="n">'+s.n+'</div><div class="t">'+s.t+'</div><div class="v">'+(notas[i].some(v=>v>0)?notaSis(i):'Pendente')+'</div></div>').join('');}
 function trocar(i){atual=i;renderTabs();
 document.getElementById('sis-titulo').textContent=SIS[i].n+' — '+SIS[i].t;
-document.getElementById('criterios').innerHTML=SIS[i].c.map((c,j)=>'<div class="crit"><span>'+c[0]+'</span><span class="peso">'+c[1]+'%</span><input type="number" min="0" max="10" step="0.5" value="'+notas[i][j]+'" oninput="setNota('+j+',this.value)"><span class="peso">/10</span></div>').join('');
+const DESC=['Ideias originais, diferenciais criativos, elementos surpreendentes, sem clichês excessivos.','Estrutura narrativa, coerência, progressão da trama, conflitos e continuidade entre cenas.','Naturalidade das falas, impacto emocional, clareza, personalidade e linguagem.','Profundidade, personalidade, motivações, evolução, relações e credibilidade.','Prende a atenção, desperta emoções, suspense, surpresa e vontade da próxima parte.'];document.getElementById('criterios').innerHTML=SIS[i].c.map((c,j)=>'<div class="crit"><span><strong>'+c[0]+'</strong><br><small style="color:#a9b4d0">'+DESC[j]+'</small></span><span class="peso">'+c[1]+'%</span><input type="number" min="0" max="10" step="0.5" value="'+notas[i][j]+'" oninput="setNota('+j+',this.value)"><span class="peso">/10</span></div>').join('');
 calc();}
 function setNota(j,v){notas[atual][j]=Math.max(0,Math.min(10,parseFloat(v)||0));renderTabs();calc();}
 function calc(){document.getElementById('sis-nota').textContent=notaSis(atual);
