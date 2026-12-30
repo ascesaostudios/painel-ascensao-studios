@@ -133,8 +133,30 @@ function salvar(){
 function copiar(){
   navigator.clipboard.writeText(relatorio()).then(()=>alert('Relatório copiado! Cola no mural da Central ou manda no WhatsApp.'));
 }
+const FIXAS=[`🎬 RELATÓRIO CQR — ASCENSÃO STUDIOS
+Parte: Parte 3 — A ideia roubada
+Cena: Roteiro completo (8 cenas)
+Avaliador: Ipê
+Data: 30/12/2026
+
+Originalidade: 8/10
+Abertura e impacto inicial: 9/10
+Desenvolvimento narrativo: 9/10
+Continuidade: 8/10
+Desenvolvimento dos personagens: 8/10
+Naturalidade dos diálogos: 8/10
+Emoção: 9/10
+Retenção de audiência: 9/10
+Virada narrativa: 9/10
+Encerramento e cliffhanger: 10/10
+
+Nota final: 87/100 (mínimo 95)
+Falha grave: não
+Problemas: mãe só apoia, sem medo/proteção; Marcos sem indício calculista antes da traição; Rafael termina só em lágrima, sem indignação.
+Correções: mãe com preocupação e proteção; indícios sutis do Marcos na cena 5; Rafael indignado apertando a caixa no fim.
+Status: REPROVADA ❌ — revisão obrigatória (deliberação do Maycon)`];
 function render(){
-  const lista=JSON.parse(localStorage.getItem('cq-ascensao')||'[]');
+  const lista=FIXAS.concat(JSON.parse(localStorage.getItem('cq-ascensao')||'[]'));
   document.getElementById('historico').innerHTML=lista.length?lista.map(r=>`<div class="hist-item">${r.replace(/</g,'&lt;')}</div>`).join(''):'<p class="mini">Nenhuma avaliação ainda.</p>';
 }
 calc();render();
