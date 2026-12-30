@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2026-12-29",
+  "atualizado_em": "2026-12-30",
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
@@ -30,26 +30,37 @@
       "curtidas_totais": 3478,
       "comentarios_totais": 731,
       "compartilhamentos_totais": 17
+    },
+    {
+      "data": "2026-12-30",
+      "instagram_seguidores": 1880,
+      "youtube_inscritos": 1,
+      "tiktok_seguidores": 2,
+      "visualizacoes_totais": 23688,
+      "seguidores_totais": 1889,
+      "curtidas_totais": 3478,
+      "comentarios_totais": 731,
+      "compartilhamentos_totais": 17
     }
   ],
   "instagram": {
     "publicacoes": 2,
-    "seguidores": 1879,
+    "seguidores": 1880,
     "ultimos_30_dias": {
-      "periodo": "29/11 a 29/12/2026",
-      "views": 25613,
+      "periodo": "30/11 a 30/12/2026",
+      "views": 25617,
       "viewers": 13075,
-      "interacoes": 4574,
-      "curtidas": 3660,
+      "interacoes": 4577,
+      "curtidas": 3662,
       "comentarios": 750,
       "compartilhamentos": 17,
-      "salvos": 94,
+      "salvos": 95,
       "novos_seguidores": 1367,
       "visitas_perfil": 0
     },
     "url": "https://instagram.com/ascensao.studios",
     "usuario": "@ascensao.studios",
-    "visualizacoes_totais": 23648,
+    "visualizacoes_totais": 23652,
     "curtidas_totais": 3446,
     "comentarios_totais": 726,
     "compartilhamentos_totais": 17
@@ -70,8 +81,8 @@
     "curtidas": 1,
     "comentarios": 3
   },
-  "visualizacoes_totais": 23684,
-  "seguidores_totais": 1888,
+  "visualizacoes_totais": 23688,
+  "seguidores_totais": 1889,
   "curtidas_totais": 3478,
   "comentarios_totais": 731,
   "compartilhamentos_totais": 17
