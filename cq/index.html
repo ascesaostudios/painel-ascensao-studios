@@ -60,7 +60,7 @@ h2{letter-spacing:.3px}
 <div class="card"><h2>Os 7 sistemas</h2><div class="sub" style="margin:6px 0 14px">Toque numa aba e avalie os critérios dela. A nota do sistema aparece na aba.</div>
 <div class="tabs" id="tabs"></div>
 <h2 id="sis-titulo" style="margin-top:20px"></h2>
-<div id="criterios"></div>
+<div id="video-box"></div><div id="criterios"></div>
 <div class="nota" style="font-size:36px;margin-top:12px"><span id="sis-nota">0</span><small>/100 neste sistema</small></div></div>
 
 <div class="card"><div class="falha" style="margin-top:0"><input type="checkbox" id="falha"><div><strong>Falha crítica</strong><div style="color:#d8b4d0;font-size:14px;margin-top:2px">Plágio, incoerência grave, personagem fora da referência, quebra de continuidade, publicação sem autorização, dados falsificados. Veta a aprovação independente da média.</div></div></div>
@@ -99,7 +99,7 @@ let atual=0;const notas=SIS.map(s=>s.c.map(()=>0));
 function notaSis(i){return Math.round(notas[i].reduce((a,v,j)=>a+v*SIS[i].c[j][1]/10,0)*10)/10;}
 function renderTabs(){document.getElementById('tabs').innerHTML=SIS.map((s,i)=>'<div class="tab'+(i===atual?' on':'')+'" onclick="trocar('+i+')"><div class="n">'+s.n+'</div><div class="t">'+s.t+'</div><div class="v">'+notaSis(i)+'</div></div>').join('');}
 function trocar(i){atual=i;renderTabs();
-document.getElementById('sis-titulo').textContent=SIS[i].n+' — '+SIS[i].t;
+videoBox();document.getElementById('sis-titulo').textContent=SIS[i].n+' — '+SIS[i].t;
 document.getElementById('criterios').innerHTML=SIS[i].c.map((c,j)=>'<div class="crit"><span>'+c[0]+'</span><span class="peso">'+c[1]+'%</span><input type="number" min="0" max="10" step="0.5" value="'+notas[i][j]+'" oninput="setNota('+j+',this.value)"><span class="peso">/10</span></div>').join('');
 calc();}
 function setNota(j,v){notas[atual][j]=Math.max(0,Math.min(10,parseFloat(v)||0));renderTabs();calc();}
@@ -114,5 +114,15 @@ function copiar(){const r=calc();let t='🏆 RELATÓRIO SIGQ-AS — ASCENSÃO ST
 SIS.forEach((s,i)=>{t+=s.n+' '+s.t+': '+r.vs[i]+'/100\n';s.c.forEach((c,j)=>{t+='  '+c[0]+' ('+c[1]+'%): '+notas[i][j]+'/10\n';});});
 t+='\nMédia final: '+r.m+'/100 (mínimo 95, nenhum sistema abaixo de 90)\nFalha crítica: '+(document.getElementById('falha').checked?'SIM':'Não')+'\nProblemas: '+document.getElementById('problemas').value+'\nCorreções: '+document.getElementById('correcoes').value+'\nStatus: '+(r.ok?'APROVADA ✅':'REPROVADA ❌');
 navigator.clipboard.writeText(t).then(()=>alert('Relatório completo copiado!'));}
+
+function videoBox(){const b=document.getElementById('video-box');
+if(atual!==1){b.innerHTML='';return;}
+b.innerHTML='<label>🎥 Anexar o vídeo do episódio (S2 Audiovisual)</label>'
++'<input type="file" accept="video/*" onchange="mostrarVideo(this)">'
++'<div id="video-preview" style="margin-top:12px"></div>'
++'<div class="mini">O Cacau anexa o vídeo aqui, assiste e pontua os critérios abaixo. O vídeo fica só neste aparelho, não sobe pra internet.</div>';}
+function mostrarVideo(inp){const f=inp.files[0];if(!f)return;
+document.getElementById('video-preview').innerHTML='<video controls style="width:100%;max-height:520px;border-radius:16px;background:#000" src="'+URL.createObjectURL(f)+'"></video><div class="mini">'+f.name+'</div>';}
+
 trocar(0);
 </script></body></html>
