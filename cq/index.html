@@ -11,7 +11,7 @@ h1{font-size:34px;margin:8px 0 4px}.sub{color:#a9b4d0;font-size:15px;line-height
 .pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
 .pill{background:#141e3d;border:1px solid #2c3a6b;border-radius:999px;padding:7px 14px;font-size:13px;color:#cdd6f2}.pill b{color:#f5c451}
 .card{background:linear-gradient(180deg,#16224a,#121b3a);border:1px solid #26335e;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.tabs{display:grid;grid-template-columns:1fr;gap:8px}
 @media(max-width:640px){.tabs{grid-template-columns:repeat(4,1fr)}}
 .tab{background:#0b1226;border:2px solid #2c3a6b;border-radius:14px;padding:12px 4px;text-align:center;cursor:pointer;color:#a9b4d0}
 .tab .n{font-size:20px;font-weight:900}.tab .t{font-size:11px;margin-top:2px;line-height:1.25}.tab .v{font-size:13px;font-weight:800;color:#f5c451;margin-top:4px}
@@ -81,24 +81,24 @@ button{border-radius:6px!important;background:#C9A227!important;color:#0B0D10!im
 </style></head><body><div class="wrap">
 <header><div class="logo">ASCENSÃO STUDIOS</div><h1> Qualidade SIGQ-AS</h1>
 <div class="sub">Sistema Integrado de Gestão e Controle de Qualidade<br>Para todas as séries da Ascensão Studios · Qualidade antes de velocidade.</div>
-<div class="pills"><span class="pill">Média mínima <b>95/100</b></span><span class="pill"><b>7</b> sistemas</span><span class="pill">Nenhum sistema abaixo de <b>90</b></span><span class="pill">Falha crítica <b>veta</b></span><span class="pill">Decisão final: <b>Maycon</b></span></div></header>
+<div class="pills"><span class="pill">Nota mínima <b>95/100</b></span><span class="pill">Só <b>S1 Roteiros</b></span><span class="pill">Nenhum critério abaixo de <b>9,0</b></span><span class="pill">Falha crítica <b>veta</b></span><span class="pill">Decisão final: <b>Maycon</b></span></div></header>
 
 <div class="card"><div class="grid">
 <div><label>Série</label><input id="serie" placeholder="Nome da série"></div>
 <div><label>Episódio / Parte</label><input id="parte" placeholder="Ex.: Parte 1"></div></div>
 <label>Quem avaliou</label><select id="avaliador"><option>Cacau</option><option>Caju</option><option>Ipê</option><option>Maycon</option></select></div>
 
-<div class="card"><h2>Os 7 sistemas</h2><div class="sub" style="margin:6px 0 14px">Toque numa aba e avalie os critérios dela. A nota do sistema aparece na aba.</div>
+<div class="card"><h2>S1 — Roteiros (rigoroso)</h2><div class="sub" style="margin:6px 0 14px">Só o roteiro é avaliado aqui. Sem roteiro integral cena a cena, a avaliação fica incompleta. Nenhum critério abaixo de 9,0.</div>
 <div class="tabs" id="tabs"></div>
 <h2 id="sis-titulo" style="margin-top:20px"></h2>
-<div id="video-box"></div><div id="criterios"></div>
-<div class="nota" style="font-size:36px;margin-top:12px"><span id="sis-nota">0</span><small>/100 neste sistema</small></div></div>
+<div id="criterios"></div>
+<div class="nota" style="font-size:36px;margin-top:12px"><span id="sis-nota">0</span><small>/100 no S1</small></div></div>
 
 <div class="card"><div class="falha" style="margin-top:0"><input type="checkbox" id="falha"><div><strong>Falha crítica</strong><div style="color:#d8b4d0;font-size:14px;margin-top:2px">Plágio, incoerência grave, personagem fora da referência, quebra de continuidade, publicação sem autorização, dados falsificados. Veta a aprovação independente da média.</div></div></div>
 <label>Problemas encontrados</label><textarea id="problemas" rows="3"></textarea>
 <label>Correções necessárias</label><textarea id="correcoes" rows="3"></textarea></div>
 
-<div class="card"><h2 style="text-align:center">Nota final — média dos 7 sistemas</h2>
+<div class="card"><h2 style="text-align:center">Nota final do roteiro — S1</h2>
 <div class="nota"><span id="media">0</span><small>/100</small></div>
 <div class="bar"><i id="barra"></i></div>
 <div class="status" id="status" style="background:#26335e;color:#cdd6f2"> NÃO INICIADO</div><div class="mini" id="distancia"></div>
@@ -106,10 +106,10 @@ button{border-radius:6px!important;background:#C9A227!important;color:#0B0D10!im
 <div class="mini">Só o Cacau coloca as informações neste site e manda a avaliação pro Ipê, que avisa o Maycon.<br>Avaliação fora do site não vale.</div></div>
 
 <details class="card"><summary> Nossa lei — Regulamento Institucional de Qualidade</summary><div class="reg">
-<p><strong>Regra principal:</strong> nota mínima <strong>95/100</strong> para aprovação de qualquer produção, pela média dos 7 sistemas: Nota final = (S1+S2+S3+S4+S5+S6+S7) ÷ 7.</p>
-<p><strong>Condições obrigatórias:</strong> média final ≥ 95; nenhum sistema abaixo de 90; nenhuma falha crítica; os sete sistemas integralmente avaliados; justificativas e evidências verificáveis. Sem arredondar nota abaixo de 95.</p>
+<p><strong>Regra principal:</strong> nota mínima <strong>95/100</strong> no <strong>S1 Roteiros</strong> para o roteiro ser aprovado.</p>
+<p><strong>Condições obrigatórias:</strong> nota S1 ≥ 95; nenhum critério abaixo de 9,0; nenhuma falha crítica; roteiro integral cena a cena avaliado; justificativas e evidências verificáveis. Sem arredondar nota abaixo de 95.</p>
 <p><strong>Escala:</strong> 0 inexistente · 1–49 crítico · 50–69 insuficiente · 70–79 fraco · 80–89 regular · 90–94 bom, abaixo do padrão · 95–97 excelente · 98–100 excepcional.</p>
-<p><strong>Evidências:</strong> toda nota com critério, justificativa, evidência, avaliador, data e versão. Sem informação, o critério fica pendente — nunca nota automática. Nenhum sistema atribui nota máxima sem evidências suficientes.</p>
+<p><strong>Evidências:</strong> toda nota com critério, justificativa, evidência, avaliador, data e versão. Sem informação, o critério fica pendente — nunca nota automática. Não se atribui nota máxima sem evidências suficientes.</p>
 <p><strong>Reprovação:</strong> relatório com critérios abaixo do padrão, correções, responsável, nova versão e reavaliação, preservando o histórico. Nenhuma reprovação pode ser apagada.</p>
 <p><strong>Autoridade:</strong> aprovação e publicação são exclusivas de <strong>Maycon, Diretor-Geral</strong>. Aprovação técnica não é autorização de publicação. Sem aprovação por conveniência, preferência pessoal ou pressão de prazo.</p>
 <p><strong>Padrão institucional: 95/100.</strong></p>
@@ -118,26 +118,19 @@ button{border-radius:6px!important;background:#C9A227!important;color:#0B0D10!im
 <footer>Ascensão Studios · SIGQ-AS v1.0<br>Caju escreve e produz · Cacau registra e avalia · Ipê relata · Maycon decide</footer>
 </div>
 <script>
-const SIS=[
-{n:"S1",t:"Roteiros",c:[["Originalidade",15],["Estrutura narrativa",15],["Desenvolvimento dos personagens",15],["Qualidade dos diálogos",10],["Impacto emocional",15],["Continuidade narrativa",10],["Ritmo e retenção",10],["Clareza e execução",10]]},
-{n:"S2",t:"Audiovisual",c:[["Qualidade da animação",15],["Naturalidade dos movimentos",15],["Expressões faciais",10],["Sincronização labial",10],["Qualidade do áudio",10],["Iluminação e composição",10],["Edição e transições",10],["Fidelidade ao roteiro",10],["Qualidade da renderização",10]]},
-{n:"S3",t:"Continuidade",c:[["Identidade visual dos personagens",20],["Figurino",10],["Vozes",10],["Cenários",15],["Objetos e elementos de cena",10],["Cronologia",15],["Comportamento dos personagens",10],["Documentação de referências",10]]},
-{n:"S4",t:"Produção",c:[["Planejamento",15],["Cumprimento de prazos",15],["Controle de custos",15],["Revisões",10],["Organização de arquivos",10],["Definição de responsáveis",10],["Qualidade das entregas",15],["Prevenção de desperdícios",10]]},
-{n:"S5",t:"Marketing",c:[["Identidade da marca",15],["Estratégia de divulgação",15],["Comunicação",15],["Adequação ao público",10],["Calendário de divulgação",10],["Distribuição",15],["Criatividade",10],["Desempenho",10]]},
-{n:"S6",t:"Audiência",c:[["Alcance",10],["Visualizações",10],["Retenção",20],["Taxa de conclusão",15],["Compartilhamentos",15],["Comentários e interações",10],["Crescimento de seguidores",10],["Confiabilidade dos dados",10]]},
-{n:"S7",t:"Aprovação",c:[["Documentação",15],["Aprovações anteriores",15],["Qualidade técnica validada",15],["Continuidade validada",15],["Identidade da marca",10],["Direitos e autorizações",10],["Relatórios",10],["Autorização e rastreabilidade",10]]}];
+const SIS=[{n:"S1",t:"Roteiros",c:[["Originalidade",15],["Estrutura narrativa",15],["Desenvolvimento dos personagens",15],["Qualidade dos diálogos",10],["Impacto emocional",15],["Continuidade narrativa",10],["Ritmo e retenção",10],["Clareza e execução",10]]}];
 let atual=0;const notas=SIS.map(s=>s.c.map(()=>0));
 function notaSis(i){return Math.round(notas[i].reduce((a,v,j)=>a+v*SIS[i].c[j][1]/10,0)*10)/10;}
 function renderTabs(){document.getElementById('tabs').innerHTML=SIS.map((s,i)=>'<div class="tab'+(i===atual?' on':'')+'" onclick="trocar('+i+')"><div class="n">'+s.n+'</div><div class="t">'+s.t+'</div><div class="v">'+(notas[i].some(v=>v>0)?notaSis(i):'Pendente')+'</div></div>').join('');}
 function trocar(i){atual=i;renderTabs();
-videoBox();document.getElementById('sis-titulo').textContent=SIS[i].n+' — '+SIS[i].t;
+document.getElementById('sis-titulo').textContent=SIS[i].n+' — '+SIS[i].t;
 document.getElementById('criterios').innerHTML=SIS[i].c.map((c,j)=>'<div class="crit"><span>'+c[0]+'</span><span class="peso">'+c[1]+'%</span><input type="number" min="0" max="10" step="0.5" value="'+notas[i][j]+'" oninput="setNota('+j+',this.value)"><span class="peso">/10</span></div>').join('');
 calc();}
 function setNota(j,v){notas[atual][j]=Math.max(0,Math.min(10,parseFloat(v)||0));renderTabs();calc();}
 function calc(){document.getElementById('sis-nota').textContent=notaSis(atual);
-const vs=SIS.map((s,i)=>notaSis(i));const m=Math.round(vs.reduce((a,b)=>a+b,0)/7*10)/10;
+const vs=SIS.map((s,i)=>notaSis(i));const m=vs[0];
 document.getElementById('media').textContent=m;document.getElementById('barra').style.width=m+'%';
-const ok=m>=95&&Math.min(...vs)>=90&&!document.getElementById('falha').checked;
+const ok=m>=95&&Math.min(...notas[0])>=9&&!document.getElementById('falha').checked;
 const st=document.getElementById('status');
 const preenchidos=notas.flat().filter(v=>v>0).length,totalCrit=notas.flat().length;
 if(document.getElementById('falha').checked){st.textContent=' VETADO POR FALHA CRÍTICA';st.className='status bad';}
@@ -145,22 +138,13 @@ else if(preenchidos===0){st.textContent=' NÃO INICIADO';st.className='status';s
 else if(preenchidos<totalCrit){st.textContent=' INCOMPLETO — '+preenchidos+'/'+totalCrit+' critérios';st.className='status';st.style.background='#3d2f12';st.style.color='#f5c451';}
 else if(ok){st.textContent='APTO PARA APROVAÇÃO ';st.className='status ok';st.style.background='';st.style.color='';}
 else{st.textContent='REPROVADO ';st.className='status bad';st.style.background='';st.style.color='';}
-document.getElementById('distancia').textContent=m>=95?'Padrão Ascensão atingido (95)':('Faltam '+(Math.round((95-m)*10)/10)+' pontos para o padrão 95 · mínimo por sistema: 90');
+document.getElementById('distancia').textContent=m>=95?'Padrão Ascensão atingido (95)':('Faltam '+(Math.round((95-m)*10)/10)+' pontos para o padrão 95 · nenhum critério abaixo de 9,0');
 return{vs,m,ok};}
 document.getElementById('falha').addEventListener('change',calc);
 function copiar(){const r=calc();let t=' RELATÓRIO SIGQ-AS — ASCENSÃO STUDIOS\nSérie: '+document.getElementById('serie').value+'\nEpisódio/Parte: '+document.getElementById('parte').value+'\nAvaliador: '+document.getElementById('avaliador').value+'\nData: '+new Date().toLocaleDateString('pt-BR')+'\n\n';
 SIS.forEach((s,i)=>{t+=s.n+' '+s.t+': '+r.vs[i]+'/100\n';s.c.forEach((c,j)=>{t+='  '+c[0]+' ('+c[1]+'%): '+notas[i][j]+'/10\n';});});
-t+='\nMédia final: '+r.m+'/100 (mínimo 95, nenhum sistema abaixo de 90)\nFalha crítica: '+(document.getElementById('falha').checked?'SIM':'Não')+'\nProblemas: '+document.getElementById('problemas').value+'\nCorreções: '+document.getElementById('correcoes').value+'\nStatus: '+(r.ok?'APTO PARA APROVAÇÃO ':'REPROVADO ');
+t+='\nNota final S1: '+r.m+'/100 (mínimo 95, nenhum critério abaixo de 9,0)\nFalha crítica: '+(document.getElementById('falha').checked?'SIM':'Não')+'\nProblemas: '+document.getElementById('problemas').value+'\nCorreções: '+document.getElementById('correcoes').value+'\nStatus: '+(r.ok?'APTO PARA APROVAÇÃO ':'REPROVADO ');
 navigator.clipboard.writeText(t).then(()=>alert('Relatório completo copiado!'));}
-
-function videoBox(){const b=document.getElementById('video-box');
-if(atual!==1){b.innerHTML='';return;}
-b.innerHTML='<label> Anexar o vídeo do episódio (S2 Audiovisual)</label>'
-+'<input type="file" accept="video/*" onchange="mostrarVideo(this)">'
-+'<div id="video-preview" style="margin-top:12px"></div>'
-+'<div class="mini">O Cacau anexa o vídeo aqui, assiste e pontua os critérios abaixo. O vídeo fica só neste aparelho, não sobe pra internet.</div>';}
-function mostrarVideo(inp){const f=inp.files[0];if(!f)return;
-document.getElementById('video-preview').innerHTML='<video controls style="width:100%;max-height:520px;border-radius:16px;background:#000" src="'+URL.createObjectURL(f)+'"></video><div class="mini">'+f.name+'</div>';}
 
 trocar(0);
 </script></body></html>
