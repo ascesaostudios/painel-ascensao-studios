@@ -1,157 +1,110 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CQ — Controle de Qualidade | Ascensão Studios</title>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CQ + CQR — Controle de Qualidade | Ascensão Studios</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0b1226;color:#eef1f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:20px 16px 60px}
-  .wrap{max-width:760px;margin:0 auto}
-  h1{font-size:26px;color:#f5c451}
-  .sub{color:#a9b4d0;margin:6px 0 20px;font-size:15px}
-  .card{background:#141e3d;border:1px solid #26335e;border-radius:16px;padding:18px;margin-bottom:16px}
-  label{display:block;font-size:13px;color:#a9b4d0;margin:12px 0 6px}
-  input,select,textarea{width:100%;background:#0b1226;border:1px solid #2c3a6b;border-radius:10px;color:#eef1f8;padding:11px;font-size:16px}
-  .crit{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1e2a52}
-  .crit:last-child{border-bottom:none}
-  .crit span{flex:1;font-size:15px}
-  .crit input{width:76px;text-align:center}
-  .falha{display:flex;gap:10px;align-items:flex-start;background:#2a1430;border:1px solid #5e2650;border-radius:12px;padding:14px;margin-top:14px}
-  .falha input{width:auto;margin-top:3px;transform:scale(1.4)}
-  .nota{font-size:44px;font-weight:800;text-align:center}
-  .status{text-align:center;font-size:22px;font-weight:800;padding:10px;border-radius:12px;margin-top:8px}
-  .ok{background:#123d2a;color:#4ade80}
-  .bad{background:#3d1220;color:#fb7185}
-  button{width:100%;background:#f5c451;color:#141414;border:none;border-radius:12px;padding:15px;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer}
-  button.sec{background:#26335e;color:#eef1f8}
-  .hist-item{background:#0b1226;border:1px solid #26335e;border-radius:12px;padding:12px;margin-top:10px;font-size:14px;white-space:pre-wrap}
-  .mini{font-size:12px;color:#7d8ab0;margin-top:8px;text-align:center}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <h1>🎬 CQ + CQR — Controle de Qualidade</h1>
-  <p class="sub">Ascensão Studios · Do Lixo ao Topo · Nota mínima 95/100. Qualidade antes de velocidade.</p>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(900px 500px at 50% -100px,#1d2c5e,#0b1226 60%);color:#eef1f8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:0 16px 60px;min-height:100vh}
+.wrap{max-width:820px;margin:0 auto}
+header{text-align:center;padding:38px 0 8px}
+.logo{font-size:15px;letter-spacing:4px;color:#f5c451;font-weight:800}
+h1{font-size:34px;margin:8px 0 4px}
+.sub{color:#a9b4d0;font-size:15px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.pill{background:#141e3d;border:1px solid #2c3a6b;border-radius:999px;padding:7px 14px;font-size:13px;color:#cdd6f2}
+.pill b{color:#f5c451}
+.card{background:linear-gradient(180deg,#16224a,#121b3a);border:1px solid #26335e;border-radius:18px;padding:20px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tabs{display:flex;gap:10px}
+.tab{flex:1;background:#0b1226;border:2px solid #2c3a6b;border-radius:14px;padding:16px;text-align:center;font-size:18px;font-weight:800;cursor:pointer;color:#a9b4d0}
+.tab.on{border-color:#f5c451;color:#f5c451;background:#1a2447}
+label{display:block;font-size:13px;color:#a9b4d0;margin:14px 0 6px}
+input,select,textarea{width:100%;background:#0b1226;border:1px solid #2c3a6b;border-radius:10px;color:#eef1f8;padding:11px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+.crit{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #1e2a52}
+.crit:last-child{border-bottom:none}
+.crit span{flex:1;font-size:15px}
+.crit input{width:78px;text-align:center;font-weight:700}
+.falha{display:flex;gap:10px;align-items:flex-start;background:#2a1430;border:1px solid #5e2650;border-radius:12px;padding:14px;margin-top:14px}
+.falha input{width:auto;margin-top:3px;transform:scale(1.4)}
+.nota{font-size:52px;font-weight:900;text-align:center}
+.nota small{font-size:20px;color:#a9b4d0}
+.bar{height:12px;background:#0b1226;border-radius:999px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#fb7185,#f5c451,#4ade80);transition:width .3s}
+.status{text-align:center;font-size:22px;font-weight:900;padding:12px;border-radius:12px;margin-top:8px}
+.ok{background:#123d2a;color:#4ade80}.bad{background:#3d1220;color:#fb7185}
+button,.btn{display:block;width:100%;text-align:center;background:#f5c451;color:#141414;border:none;border-radius:12px;padding:15px;font-size:17px;font-weight:800;margin-top:14px;cursor:pointer;text-decoration:none}
+button.sec{background:#26335e;color:#eef1f8}
+.hist-item{background:#0b1226;border:1px solid #26335e;border-radius:12px;padding:14px;margin-top:10px;font-size:14px;white-space:pre-wrap;line-height:1.55}
+.mini{font-size:12px;color:#7d8ab0;margin-top:10px;text-align:center}
+h2{font-size:19px;color:#f5c451}
+details summary{cursor:pointer;font-size:18px;font-weight:800;color:#f5c451;list-style:none}
+.reg{margin-top:14px;line-height:1.65;font-size:15px}
+.reg p{margin-top:10px}
+.sis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:560px){.sis{grid-template-columns:1fr}}
+.sis div{background:#0b1226;border:1px solid #26335e;border-radius:12px;padding:12px;font-size:14px;line-height:1.55}
+.sis b{color:#f5c451}
+footer{text-align:center;color:#7d8ab0;font-size:13px;margin-top:26px;line-height:1.7}
+</style></head><body><div class="wrap">
+<header><div class="logo">ASCENSÃO STUDIOS</div><h1>🎬 CQ + CQR</h1>
+<div class="sub">Controle de Qualidade · Do Lixo ao Topo<br>Qualidade antes de velocidade.</div>
+<div class="pills"><span class="pill">Nota mínima <b>95/100</b></span><span class="pill"><b>7</b> sistemas SIGQ-AS</span><span class="pill">Falha crítica <b>veta</b></span><span class="pill">Decisão final: <b>Maycon</b></span></div></header>
 
-  <div style="display:flex;gap:10px;margin-bottom:16px">
-    <button id="abaCq" onclick="setTipo('cq')" style="margin:0">🎬 CQ<br><small>Cena</small></button>
-    <button id="abaCqr" onclick="setTipo('cqr')" style="margin:0" class="sec">📝 CQR<br><small>Roteiro</small></button>
-  </div>
-  <input type="hidden" id="tipo" value="cq">
+<div class="card"><div class="tabs">
+<div class="tab on" id="tab-cq" onclick="trocar('cq')">🎬 CQ<br><small style="font-size:13px">Avaliação de cena</small></div>
+<div class="tab" id="tab-cqr" onclick="trocar('cqr')">📝 CQR<br><small style="font-size:13px">Avaliação de roteiro</small></div></div>
+<input type="hidden" id="tipo" value="cq">
+<div class="grid"><div><label>Parte / Episódio</label><input id="parte" placeholder="Ex.: Parte 3 — A ideia roubada"></div>
+<div><label>Cena</label><input id="cena" placeholder="Ex.: Cena 5"></div></div>
+<label>Quem avaliou</label><select id="avaliador"><option>Caju</option><option>Ipê</option><option>Maycon</option><option>Cacau</option></select>
+<div id="criterios" style="margin-top:8px"></div>
+<div class="falha"><input type="checkbox" id="falha"><div><strong>Falha grave</strong><div id="falha-txt" style="color:#d8b4d0;font-size:14px;margin-top:2px"></div></div></div>
+<label>Problemas encontrados</label><textarea id="problemas" rows="3"></textarea>
+<label>Correções realizadas / necessárias</label><textarea id="correcoes" rows="3"></textarea></div>
 
-  <div class="card">
-    <label>Parte / Episódio</label>
-    <input id="parte" placeholder="Ex.: Parte 3 — A ideia roubada">
-    <label>Cena</label>
-    <input id="cena" placeholder="Ex.: Cena 1 — A ligação misteriosa">
-    <label>Quem avaliou</label>
-    <select id="avaliador"><option>Caju</option><option>Ipê</option><option>Maycon</option><option>Cacau</option></select>
-  </div>
+<div class="card"><div class="nota"><span id="total">0</span><small>/100</small></div>
+<div class="bar"><i id="barra"></i></div><div class="status bad" id="status">REPROVADA</div>
+<button onclick="salvar()">💾 Salvar avaliação</button>
+<button class="sec" onclick="copiar()">📋 Copiar relatório</button>
+<div class="mini">Avaliações oficiais ficam registradas no histórico abaixo, em PDF. Avaliação fora do site não vale.</div></div>
 
-  <div class="card" id="criterios"></div>
+<div class="card"><h2>🏆 Nota final — 7 sistemas SIGQ-AS</h2>
+<div class="sub" style="margin-top:6px">Nota de cada sistema (0 a 100). Média final mínima 95, nenhum sistema abaixo de 90.</div>
+<div id="sistemas" style="margin-top:8px"></div>
+<div class="nota" style="margin-top:14px"><span id="media">0</span><small>/100 média</small></div>
+<div class="bar"><i id="barra7"></i></div>
+<div class="status bad" id="status7">REPROVADA ❌</div>
+<button class="sec" onclick="copiar7()">📋 Copiar relatório dos 7 sistemas</button></div>
 
-  <div class="card">
-    <div class="falha">
-      <input type="checkbox" id="falhaGrave">
-      <div id="falhaTxt"><strong>Falha grave</strong><br><small style="color:#d8a9c8">Identidade do personagem, continuidade, fala ou sincronização. Reprova direto, independente da nota.</small></div>
-    </div>
-    <label>Problemas encontrados</label>
-    <textarea id="problemas" rows="3" placeholder="O que está errado na cena"></textarea>
-    <label>Correções realizadas / necessárias</label>
-    <textarea id="correcoes" rows="3" placeholder="Correção antes de gastar crédito repetindo a cena"></textarea>
-  </div>
-
-  <div class="card">
-    <div class="nota" id="nota">0/100</div>
-    <div class="status bad" id="status">REPROVADA</div>
-    <button onclick="salvar()">Salvar avaliação</button>
-    <button class="sec" onclick="copiar()">Copiar relatório</button>
-    <p class="mini">As avaliações ficam salvas neste aparelho/navegador.</p>
-  </div>
-
-  <details class="card"><summary style="cursor:pointer;font-size:18px;font-weight:800;color:#f5c451">📜 Regulamento Institucional de Qualidade — SIGQ-AS</summary>
-<div style="margin-top:14px;line-height:1.65;font-size:15px">
-<p><strong>Regra principal:</strong> nota mínima <strong>95/100</strong> para aprovação de qualquer produção. A avaliação usa <strong>7 sistemas independentes</strong>, cada um com nota de 0 a 100. Nota final = média dos sete sistemas.</p>
-<p style="margin-top:10px"><strong>Condições obrigatórias:</strong> média final ≥ 95; nenhum sistema abaixo de 90; nenhuma falha crítica; os sete sistemas integralmente avaliados; justificativas e evidências verificáveis. Sem arredondar nota abaixo de 95.</p>
-<p style="margin-top:10px"><strong>S1 Roteiros:</strong> originalidade 15 · estrutura 15 · personagens 15 · diálogos 10 · impacto emocional 15 · continuidade 10 · ritmo/retenção 10 · clareza 10.</p>
-<p style="margin-top:6px"><strong>S2 Audiovisual:</strong> animação 15 · movimentos 15 · expressões 10 · sincronização labial 10 · áudio 10 · iluminação 10 · edição 10 · fidelidade ao roteiro 10 · renderização 10.</p>
-<p style="margin-top:6px"><strong>S3 Continuidade e identidade:</strong> identidade visual 20 · figurino 10 · vozes 10 · cenários 15 · objetos 10 · cronologia 15 · comportamento 10 · documentação 10.</p>
-<p style="margin-top:6px"><strong>S4 Produção:</strong> planejamento 15 · prazos 15 · custos 15 · revisões 10 · arquivos 10 · responsáveis 10 · entregas 15 · desperdícios 10.</p>
-<p style="margin-top:6px"><strong>S5 Marketing:</strong> marca 15 · divulgação 15 · comunicação 15 · público 10 · calendário 10 · distribuição 15 · criatividade 10 · desempenho 10.</p>
-<p style="margin-top:6px"><strong>S6 Audiência e dados:</strong> alcance 10 · visualizações 10 · retenção 20 · conclusão 15 · compartilhamentos 15 · comentários 10 · seguidores 10 · confiabilidade 10.</p>
-<p style="margin-top:6px"><strong>S7 Aprovação e publicação:</strong> documentação 15 · aprovações anteriores 15 · qualidade técnica 15 · continuidade validada 15 · marca 10 · direitos 10 · relatórios 10 · autorização/rastreabilidade 10.</p>
-<p style="margin-top:10px"><strong>Escala:</strong> 0 inexistente · 1–49 crítico · 50–69 insuficiente · 70–79 fraco · 80–89 regular · 90–94 bom, abaixo do padrão · 95–97 excelente · 98–100 excepcional.</p>
-<p style="margin-top:10px"><strong>Falhas críticas vetam a aprovação</strong> independente da média: plágio, incoerência grave, personagem fora da referência oficial, animação inutilizável, falta de sincronização labial exigida, quebra de continuidade, publicação sem autorização, dados falsificados, uso sem autorização.</p>
-<p style="margin-top:10px"><strong>Evidências:</strong> toda nota com critério, justificativa, evidência, avaliador, data e versão. Sem informação, critério fica pendente — nunca nota automática.</p>
-<p style="margin-top:10px"><strong>Reprovação:</strong> relatório com critérios abaixo do padrão, correções, responsável, nova versão e reavaliação, preservando o histórico. Nenhuma reprovação pode ser apagada.</p>
-<p style="margin-top:10px"><strong>Autoridade:</strong> aprovação e publicação são exclusivas de <strong>Maycon, Diretor-Geral</strong>. Aprovação técnica não é autorização de publicação. Sem aprovação por conveniência ou pressão de prazo. Padrão institucional: 95/100.</p>
+<details class="card"><summary>📜 Regulamento Institucional de Qualidade — SIGQ-AS</summary><div class="reg">
+<p><strong>Regra principal:</strong> nota mínima <strong>95/100</strong>. A avaliação usa <strong>7 sistemas independentes</strong>, cada um de 0 a 100. Nota final = média dos sete sistemas.</p>
+<p><strong>Condições obrigatórias:</strong> média final ≥ 95; nenhum sistema abaixo de 90; nenhuma falha crítica; os sete sistemas integralmente avaliados; justificativas e evidências verificáveis. Sem arredondar nota abaixo de 95.</p>
+<div class="sis">
+<div><b>S1 · Roteiros</b><br>Originalidade 15 · Estrutura 15 · Personagens 15 · Diálogos 10 · Impacto emocional 15 · Continuidade 10 · Ritmo/retenção 10 · Clareza 10</div>
+<div><b>S2 · Audiovisual</b><br>Animação 15 · Movimentos 15 · Expressões 10 · Sincronização labial 10 · Áudio 10 · Iluminação 10 · Edição 10 · Fidelidade ao roteiro 10 · Renderização 10</div>
+<div><b>S3 · Continuidade e identidade</b><br>Identidade visual 20 · Figurino 10 · Vozes 10 · Cenários 15 · Objetos 10 · Cronologia 15 · Comportamento 10 · Documentação 10</div>
+<div><b>S4 · Produção</b><br>Planejamento 15 · Prazos 15 · Custos 15 · Revisões 10 · Arquivos 10 · Responsáveis 10 · Entregas 15 · Desperdícios 10</div>
+<div><b>S5 · Marketing</b><br>Marca 15 · Divulgação 15 · Comunicação 15 · Público 10 · Calendário 10 · Distribuição 15 · Criatividade 10 · Desempenho 10</div>
+<div><b>S6 · Audiência e dados</b><br>Alcance 10 · Visualizações 10 · Retenção 20 · Conclusão 15 · Compartilhamentos 15 · Comentários 10 · Seguidores 10 · Confiabilidade 10</div>
+<div><b>S7 · Aprovação e publicação</b><br>Documentação 15 · Aprovações anteriores 15 · Qualidade técnica 15 · Continuidade validada 15 · Marca 10 · Direitos 10 · Relatórios 10 · Autorização/rastreabilidade 10</div>
+<div><b>Escala</b><br>0 inexistente · 1–49 crítico · 50–69 insuficiente · 70–79 fraco · 80–89 regular · 90–94 bom, abaixo do padrão · 95–97 excelente · 98–100 excepcional</div></div>
+<p><strong>Falhas críticas vetam a aprovação</strong>, independente da média: plágio, incoerência grave, personagem fora da referência oficial, animação inutilizável, falta de sincronização labial exigida, quebra de continuidade, publicação sem autorização, dados falsificados, uso sem autorização.</p>
+<p><strong>Evidências:</strong> toda nota com critério, justificativa, evidência, avaliador, data e versão. Sem informação, o critério fica pendente — nunca nota automática.</p>
+<p><strong>Reprovação:</strong> relatório com critérios abaixo do padrão, correções, responsável, nova versão e reavaliação, preservando o histórico. Nenhuma reprovação pode ser apagada.</p>
+<p><strong>Autoridade:</strong> aprovação e publicação são exclusivas de <strong>Maycon, Diretor-Geral</strong>. Aprovação técnica não é autorização de publicação. Sem aprovação por conveniência ou pressão de prazo.</p>
 </div></details>
 
-  <div class="card">
-    <strong>Histórico de avaliações</strong>
-    <a href="registro-avaliacao-cqr-parte3.pdf" download style="display:block;text-align:center;background:#f5c451;color:#141414;border-radius:12px;padding:15px;font-size:17px;font-weight:800;margin-top:14px;text-decoration:none">⬇️ Baixar registro em PDF</a>
-    <div id="historico"></div>
-  </div>
-</div>
+<div class="card"><h2>🗂️ Histórico de avaliações</h2>
+<a class="btn" href="registro-avaliacao-cqr-parte3.pdf" download>⬇️ Baixar registro em PDF</a>
+<div id="historico"></div></div>
 
+<footer>Ascensão Studios · SIGQ-AS v1.0<br>Caju escreve e produz · Cacau registra e avalia · Ipê relata · Maycon decide</footer>
+</div>
 <script>
-const LISTAS={
-cq:["Fidelidade dos personagens","Naturalidade dos movimentos","Qualidade das expressões","Sincronização de voz","Continuidade","Qualidade visual","Qualidade sonora","Fidelidade ao roteiro","Qualidade técnica","Impacto emocional"],
+const CRIT={cq:["Fidelidade dos personagens","Naturalidade dos movimentos","Qualidade das expressões","Sincronização de voz","Continuidade","Qualidade visual","Qualidade sonora","Fidelidade ao roteiro","Qualidade técnica","Impacto emocional"],
 cqr:["Originalidade","Abertura e impacto inicial","Desenvolvimento narrativo","Continuidade","Desenvolvimento dos personagens","Naturalidade dos diálogos","Emoção","Retenção de audiência","Virada narrativa","Encerramento e cliffhanger"]};
-let CRITERIOS=LISTAS.cq;
-function setTipo(t){document.getElementById('tipo').value=t;
-document.getElementById('abaCq').className=t==='cq'?'':'sec';
-document.getElementById('abaCqr').className=t==='cqr'?'':'sec';
-trocarTipo();}
-function trocarTipo(){CRITERIOS=LISTAS[document.getElementById('tipo').value];
-document.querySelectorAll('#criterios .crit span').forEach((el,i)=>el.textContent=CRITERIOS[i]);
-document.getElementById('falhaTxt').innerHTML=document.getElementById('tipo').value==='cqr'
-?'<strong>Falha grave</strong><br><small style="color:#d8a9c8">Contradição grave, diálogo artificial ou acontecimento sem justificativa. Reprova direto, independente da nota.</small>'
-:'<strong>Falha grave</strong><br><small style="color:#d8a9c8">Identidade do personagem, continuidade, fala ou sincronização. Reprova direto, independente da nota.</small>';
-calc();}
-const box=document.getElementById('criterios');
-CRITERIOS.forEach((c,i)=>{
-  const d=document.createElement('div');d.className='crit';
-  d.innerHTML=`<span>${c}</span><input type="number" min="0" max="10" value="0" id="n${i}" oninput="calc()">`;
-  box.appendChild(d);
-});
-function notas(){return CRITERIOS.map((_,i)=>Math.max(0,Math.min(10,+document.getElementById('n'+i).value||0)))}
-function calc(){
-  const total=notas().reduce((a,b)=>a+b,0);
-  const falha=document.getElementById('falhaGrave').checked;
-  const aprovada=total>=95&&!falha;
-  document.getElementById('nota').textContent=total+'/100';
-  const s=document.getElementById('status');
-  s.textContent=aprovada?'✅ APROVADA':'❌ REPROVADA'+(falha?' (falha grave)':'');
-  s.className='status '+(aprovada?'ok':'bad');
-  return{total,aprovada};
-}
-document.getElementById('falhaGrave').addEventListener('change',calc);
-function relatorio(){
-  const{total,aprovada}=calc();const ns=notas();
-  let t=`🎬 RELATÓRIO ${document.getElementById('tipo').value.toUpperCase()} — ASCENSÃO STUDIOS\n`;
-  t+=`Parte: ${document.getElementById('parte').value||'-'}\n`;
-  t+=`Cena: ${document.getElementById('cena').value||'-'}\n`;
-  t+=`Avaliador: ${document.getElementById('avaliador').value}\n`;
-  t+=`Data: ${new Date().toLocaleString('pt-BR')}\n\n`;
-  CRITERIOS.forEach((c,i)=>t+=`${c}: ${ns[i]}/10\n`);
-  t+=`\nNota final: ${total}/100 (mínimo 95)\n`;
-  t+=`Falha grave: ${document.getElementById('falhaGrave').checked?'SIM':'não'}\n`;
-  t+=`Problemas: ${document.getElementById('problemas').value||'-'}\n`;
-  t+=`Correções: ${document.getElementById('correcoes').value||'-'}\n`;
-  t+=`Status: ${aprovada?'APROVADA ✅':'REPROVADA ❌'}`;
-  return t;
-}
-function salvar(){
-  const lista=JSON.parse(localStorage.getItem('cq-ascensao')||'[]');
-  lista.unshift(relatorio());
-  localStorage.setItem('cq-ascensao',JSON.stringify(lista));
-  render();alert('Avaliação salva!');
-}
-function copiar(){
-  navigator.clipboard.writeText(relatorio()).then(()=>alert('Relatório copiado! Cola no mural da Central ou manda no WhatsApp.'));
-}
+const FALHA={cq:"Identidade do personagem, continuidade, fala ou sincronização. Reprova direto, independente da nota.",
+cqr:"Contradição grave, diálogo artificial ou evento sem justificativa. Reprova direto, independente da nota."};
 const FIXAS=[`🎬 RELATÓRIO CQR — ASCENSÃO STUDIOS
 Parte: Parte 3 — A ideia roubada
 Cena: Roteiro completo (8 cenas)
@@ -174,11 +127,39 @@ Falha grave: não
 Problemas: mãe só apoia, sem medo/proteção; Marcos sem indício calculista antes da traição; Rafael termina só em lágrima, sem indignação.
 Correções: mãe com preocupação e proteção; indícios sutis do Marcos na cena 5; Rafael indignado apertando a caixa no fim.
 Status: REPROVADA ❌ — revisão obrigatória (deliberação do Maycon)`];
-function render(){
-  const lista=FIXAS.concat(JSON.parse(localStorage.getItem('cq-ascensao')||'[]'));
-  document.getElementById('historico').innerHTML=lista.length?lista.map(r=>`<div class="hist-item">${r.replace(/</g,'&lt;')}</div>`).join(''):'<p class="mini">Nenhuma avaliação ainda.</p>';
-}
-calc();render();
-</script>
-</body>
-</html>
+function trocar(t){document.getElementById('tipo').value=t;
+document.getElementById('tab-cq').classList.toggle('on',t==='cq');
+document.getElementById('tab-cqr').classList.toggle('on',t==='cqr');
+document.getElementById('falha-txt').textContent=FALHA[t];
+document.getElementById('criterios').innerHTML=CRIT[t].map((c,i)=>'<div class="crit"><span>'+(i+1)+'. '+c+'</span><input type="number" min="0" max="10" step="0.5" value="0" id="n'+i+'" oninput="calc()"><span style="flex:none;color:#7d8ab0">/10</span></div>').join('');
+calc();}
+function calc(){let s=0;for(let i=0;i<10;i++){let v=parseFloat(document.getElementById('n'+i).value)||0;v=Math.max(0,Math.min(10,v));s+=v;}
+s=Math.round(s*10)/10;document.getElementById('total').textContent=s;
+document.getElementById('barra').style.width=s+'%';
+const ok=s>=95&&!document.getElementById('falha').checked;
+const st=document.getElementById('status');st.textContent=ok?'APROVADA ✅':'REPROVADA ❌';st.className='status '+(ok?'ok':'bad');return s;}
+document.getElementById('falha').addEventListener('change',calc);
+function relatorio(){const t=document.getElementById('tipo').value;const s=calc();
+const ok=s>=95&&!document.getElementById('falha').checked;
+let r='🎬 RELATÓRIO '+(t==='cq'?'CQ':'CQR')+' — ASCENSÃO STUDIOS\nParte: '+document.getElementById('parte').value+'\nCena: '+document.getElementById('cena').value+'\nAvaliador: '+document.getElementById('avaliador').value+'\nData: '+new Date().toLocaleDateString('pt-BR')+'\n\n';
+CRIT[t].forEach((c,i)=>{r+=c+': '+(document.getElementById('n'+i).value||0)+'/10\n';});
+r+='\nNota final: '+s+'/100 (mínimo 95)\nFalha grave: '+(document.getElementById('falha').checked?'SIM':'Não')+'\nProblemas: '+document.getElementById('problemas').value+'\nCorreções: '+document.getElementById('correcoes').value+'\nStatus: '+(ok?'APROVADA ✅':'REPROVADA ❌');return r;}
+function salvar(){const a=JSON.parse(localStorage.getItem('cq-ascensao')||'[]');a.unshift(relatorio());localStorage.setItem('cq-ascensao',JSON.stringify(a));hist();alert('Avaliação salva no histórico deste aparelho.');}
+function copiar(){navigator.clipboard.writeText(relatorio()).then(()=>alert('Relatório copiado!'));}
+function hist(){const a=FIXAS.concat(JSON.parse(localStorage.getItem('cq-ascensao')||'[]'));
+document.getElementById('historico').innerHTML=a.length?a.map(x=>'<div class="hist-item">'+x.replace(/</g,'&lt;')+'</div>').join(''):'<div class="mini">Nenhuma avaliação registrada ainda.</div>';}
+trocar('cq');hist();
+const SIS=["S1 · Roteiros","S2 · Audiovisual","S3 · Continuidade e identidade","S4 · Produção","S5 · Marketing","S6 · Audiência e dados","S7 · Aprovação e publicação"];
+document.getElementById('sistemas').innerHTML=SIS.map((c,i)=>'<div class="crit"><span>'+c+'</span><input type="number" min="0" max="100" step="0.5" value="0" id="s'+i+'" oninput="calc7()"><span style="flex:none;color:#7d8ab0">/100</span></div>').join('');
+function calc7(){let vs=[];for(let i=0;i<7;i++){let v=parseFloat(document.getElementById('s'+i).value)||0;vs.push(Math.max(0,Math.min(100,v)));}
+const m=Math.round(vs.reduce((a,b)=>a+b,0)/7*10)/10;
+document.getElementById('media').textContent=m;document.getElementById('barra7').style.width=m+'%';
+const ok=m>=95&&Math.min(...vs)>=90;const st=document.getElementById('status7');
+st.textContent=ok?'APROVADA ✅':'REPROVADA ❌';st.className='status '+(ok?'ok':'bad');return{m,vs,ok};}
+function copiar7(){const r=calc7();let t='🏆 RELATÓRIO SIGQ-AS — 7 SISTEMAS\n';
+SIS.forEach((c,i)=>{t+=c+': '+r.vs[i]+'/100\n';});
+t+='Média final: '+r.m+'/100 (mínimo 95, nenhum sistema abaixo de 90)\nStatus: '+(r.ok?'APROVADA ✅':'REPROVADA ❌');
+navigator.clipboard.writeText(t).then(()=>alert('Relatório dos 7 sistemas copiado!'));}
+calc7();
+
+</script></body></html>
