@@ -31,15 +31,16 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>🎬 CQ — Controle de Qualidade</h1>
+  <h1>🎬 CQ + CQR — Controle de Qualidade</h1>
   <p class="sub">Ascensão Studios · Do Lixo ao Topo · Nota mínima 95/100. Qualidade antes de velocidade.</p>
 
+  <div style="display:flex;gap:10px;margin-bottom:16px">
+    <button id="abaCq" onclick="setTipo('cq')" style="margin:0">🎬 CQ<br><small>Cena</small></button>
+    <button id="abaCqr" onclick="setTipo('cqr')" style="margin:0" class="sec">📝 CQR<br><small>Roteiro</small></button>
+  </div>
+  <input type="hidden" id="tipo" value="cq">
+
   <div class="card">
-    <label>Tipo de avaliação</label>
-    <select id="tipo" onchange="trocarTipo()">
-      <option value="cq">CQ — Cena (produção)</option>
-      <option value="cqr">CQR — Roteiro</option>
-    </select>
     <label>Parte / Episódio</label>
     <input id="parte" placeholder="Ex.: Parte 3 — A ideia roubada">
     <label>Cena</label>
@@ -80,6 +81,10 @@ const LISTAS={
 cq:["Fidelidade dos personagens","Naturalidade dos movimentos","Qualidade das expressões","Sincronização de voz","Continuidade","Qualidade visual","Qualidade sonora","Fidelidade ao roteiro","Qualidade técnica","Impacto emocional"],
 cqr:["Originalidade","Abertura e impacto inicial","Desenvolvimento narrativo","Continuidade","Desenvolvimento dos personagens","Naturalidade dos diálogos","Emoção","Retenção de audiência","Virada narrativa","Encerramento e cliffhanger"]};
 let CRITERIOS=LISTAS.cq;
+function setTipo(t){document.getElementById('tipo').value=t;
+document.getElementById('abaCq').className=t==='cq'?'':'sec';
+document.getElementById('abaCqr').className=t==='cqr'?'':'sec';
+trocarTipo();}
 function trocarTipo(){CRITERIOS=LISTAS[document.getElementById('tipo').value];
 document.querySelectorAll('#criterios .crit span').forEach((el,i)=>el.textContent=CRITERIOS[i]);
 document.getElementById('falhaTxt').innerHTML=document.getElementById('tipo').value==='cqr'
