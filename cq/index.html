@@ -70,7 +70,7 @@ h2{letter-spacing:.3px}
 <div class="card"><h2 style="text-align:center">Nota final — média dos 7 sistemas</h2>
 <div class="nota"><span id="media">0</span><small>/100</small></div>
 <div class="bar"><i id="barra"></i></div>
-<div class="status bad" id="status">REPROVADA ❌</div>
+<div class="status" id="status" style="background:#26335e;color:#cdd6f2">⚪ NÃO INICIADO</div><div class="mini" id="distancia"></div>
 <button onclick="copiar()">📋 Copiar relatório completo</button>
 <div class="mini">Só o Cacau coloca as informações neste site e manda a avaliação pro Ipê, que avisa o Maycon.<br>Avaliação fora do site não vale.</div></div>
 
@@ -107,7 +107,14 @@ function calc(){document.getElementById('sis-nota').textContent=notaSis(atual);
 const vs=SIS.map((s,i)=>notaSis(i));const m=Math.round(vs.reduce((a,b)=>a+b,0)/7*10)/10;
 document.getElementById('media').textContent=m;document.getElementById('barra').style.width=m+'%';
 const ok=m>=95&&Math.min(...vs)>=90&&!document.getElementById('falha').checked;
-const st=document.getElementById('status');st.textContent=ok?'APROVADA ✅':'REPROVADA ❌';st.className='status '+(ok?'ok':'bad');
+const st=document.getElementById('status');
+const preenchidos=notas.flat().filter(v=>v>0).length,totalCrit=notas.flat().length;
+if(document.getElementById('falha').checked){st.textContent='⛔ VETADO POR FALHA CRÍTICA';st.className='status bad';}
+else if(preenchidos===0){st.textContent='⚪ NÃO INICIADO';st.className='status';st.style.background='#26335e';st.style.color='#cdd6f2';}
+else if(preenchidos<totalCrit){st.textContent='🟡 INCOMPLETO — '+preenchidos+'/'+totalCrit+' critérios';st.className='status';st.style.background='#3d2f12';st.style.color='#f5c451';}
+else if(ok){st.textContent='APROVADA ✅';st.className='status ok';st.style.background='';st.style.color='';}
+else{st.textContent='REPROVADA ❌';st.className='status bad';st.style.background='';st.style.color='';}
+document.getElementById('distancia').textContent=m>=95?'Padrão Ascensão atingido (95)':('Faltam '+(Math.round((95-m)*10)/10)+' pontos para o padrão 95 · mínimo por sistema: 90');
 return{vs,m,ok};}
 document.getElementById('falha').addEventListener('change',calc);
 function copiar(){const r=calc();let t='🏆 RELATÓRIO SIGQ-AS — ASCENSÃO STUDIOS\nSérie: '+document.getElementById('serie').value+'\nEpisódio/Parte: '+document.getElementById('parte').value+'\nAvaliador: '+document.getElementById('avaliador').value+'\nData: '+new Date().toLocaleDateString('pt-BR')+'\n\n';
