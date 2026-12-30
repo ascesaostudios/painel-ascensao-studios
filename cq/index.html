@@ -32,7 +32,7 @@
 <body>
 <div class="wrap">
   <h1>🎬 CQ — Controle de Qualidade</h1>
-  <p class="sub">Ascensão Studios · Do Lixo ao Topo · Nota mínima 90/100. Qualidade antes de velocidade.</p>
+  <p class="sub">Ascensão Studios · Do Lixo ao Topo · Nota mínima 95/100. Qualidade antes de velocidade.</p>
 
   <div class="card">
     <label>Tipo de avaliação</label>
@@ -96,7 +96,7 @@ function notas(){return CRITERIOS.map((_,i)=>Math.max(0,Math.min(10,+document.ge
 function calc(){
   const total=notas().reduce((a,b)=>a+b,0);
   const falha=document.getElementById('falhaGrave').checked;
-  const aprovada=total>=90&&!falha;
+  const aprovada=total>=95&&!falha;
   document.getElementById('nota').textContent=total+'/100';
   const s=document.getElementById('status');
   s.textContent=aprovada?'✅ APROVADA':'❌ REPROVADA'+(falha?' (falha grave)':'');
@@ -112,7 +112,7 @@ function relatorio(){
   t+=`Avaliador: ${document.getElementById('avaliador').value}\n`;
   t+=`Data: ${new Date().toLocaleString('pt-BR')}\n\n`;
   CRITERIOS.forEach((c,i)=>t+=`${c}: ${ns[i]}/10\n`);
-  t+=`\nNota final: ${total}/100 (mínimo 90)\n`;
+  t+=`\nNota final: ${total}/100 (mínimo 95)\n`;
   t+=`Falha grave: ${document.getElementById('falhaGrave').checked?'SIM':'não'}\n`;
   t+=`Problemas: ${document.getElementById('problemas').value||'-'}\n`;
   t+=`Correções: ${document.getElementById('correcoes').value||'-'}\n`;
