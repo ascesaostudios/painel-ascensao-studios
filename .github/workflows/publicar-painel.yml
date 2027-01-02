@@ -1,0 +1,37 @@
+name: Publicar painel sem Digitall
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/publicar-painel.yml
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extrair ZIP preservando data.json e apagar Digitall
+        run: |
+          set -e
+          cp data.json /tmp/data.json
+          rm -rf /tmp/painel && mkdir -p /tmp/painel
+          unzip -o painel-sem-digitall.zip -d /tmp/painel
+          SRC=/tmp/painel/painel-github
+          if [ ! -d "$SRC" ]; then SRC=/tmp/painel; fi
+          echo "Arquivos no ZIP:"
+          find "$SRC" -type f | sort
+          cp -a "$SRC"/. .
+          cp /tmp/data.json data.json
+          rm -f painel-sem-digitall.zip
+          rm -f testes/test_digitall.py docs/conectar-google-ads.md docs/conectar-kiwify.md docs/conectar-site-analytics.md
+          find . -type f -iname '*digitall*' -not -path './.git/*' -print -delete
+          rm -f .github/workflows/publicar-painel.yml
+          echo "Referencias restantes a Digitall (exceto data.json):"
+          grep -RIn --exclude=data.json -i digitall . --exclude-dir=.git || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Publica painel sem Digitall preservando data.json"
+          git push
