@@ -31,6 +31,7 @@ APIs oficiais → `scripts/atualizar.py` (Actions, segredos só nos Secrets) →
   sidebar que quem tem o link vê. Nada de senha decorativa.
 - **Sem banco de dados**: histórico diário vive em `data.json > historico`.
   Banco só se o histórico crescer a ponto de pesar; migração futura sem apagar.
-- **Saldo do Ads** só é exibido se o robô ler um valor real
-  (`vendas.google_ads.saldo` numérico); sem leitura, fica oculto. Faturamento
+- **Cards do Ads** (cliques, impressões, saldo investido, saldo gasto)
+  sempre visíveis, mas valor só se o robô ler número real
+  (`vendas.google_ads.*`); sem leitura, “—/aguardando”. Faturamento
   não é exibido (repositório é público).

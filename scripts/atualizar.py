@@ -348,7 +348,11 @@ def update_facebook_oficial(data):
 
 def _vendas(data):
     v=data.setdefault("vendas",{})
-    v.setdefault("google_ads",{"gasto":None,"cliques":None,"saldo":None,"status":"aguardando conexão/leitura"})
+    v.setdefault("google_ads",{"gasto":None,"cliques":None,"impressoes":None,"investido":None,"saldo_gasto":None,"saldo":None,"status":"aguardando conexão/leitura"})
+    # Campos novos dos cards Ads em data.json antigo: nascem null (aguardando
+    # leitura real), nunca com valor estimado.
+    for _campo in ("gasto","cliques","impressoes","investido","saldo_gasto","saldo"):
+        v["google_ads"].setdefault(_campo,None)
     v.setdefault("kiwify",{"vendas":None,"status":"aguardando conexão/leitura"})
     v.setdefault("site",{"visitas":None,"produtos_clicados":None,"status":"aguardando Analytics"})
     v.setdefault("instagram_digitall",{"usuario":"@ascensao.digitall","url":"https://instagram.com/ascensao.digitall","seguidores":None,"publicacoes":None,"status":"aguardando leitura"})
@@ -395,8 +399,10 @@ def _google_token():
     return _json_request("https://oauth2.googleapis.com/token",body={"client_id":cid,"client_secret":sec,"refresh_token":ref,"grant_type":"refresh_token"},form=True)["access_token"]
 
 def update_google_ads(data):
-    """Ads API somente leitura: gasto/cliques 30d. Saldo só se account_budget
-    finito devolver limite ajustado e valor servido; senão permanece None/oculto.
+    """Ads API somente leitura: cliques/impressões/saldo gasto (custo) 30d.
+    Saldo investido (= limite ajustado aprovado) e saldo restante só se
+    account_budget devolver limite ajustado e valor servido; senão None.
+    Nunca estimar investido/restante pelo Pix.
     Secrets: GOOGLE_* OAuth, GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CUSTOMER_ID
     (+ GOOGLE_ADS_LOGIN_CUSTOMER_ID opcional)."""
     dev=os.environ.get("GOOGLE_ADS_DEVELOPER_TOKEN","").strip(); cust=re.sub(r"\D","",os.environ.get("GOOGLE_ADS_CUSTOMER_ID",""))
@@ -410,22 +416,30 @@ def update_google_ads(data):
         for chunk in _json_request(base,headers,{"query":q}):
             rows.extend(chunk.get("results") or [])
         return rows
-    rows=query("SELECT metrics.cost_micros, metrics.clicks FROM customer WHERE segments.date DURING LAST_30_DAYS")
+    rows=query("SELECT metrics.cost_micros, metrics.clicks, metrics.impressions FROM customer WHERE segments.date DURING LAST_30_DAYS")
     if not rows: raise RuntimeError("Ads API sem linhas de métricas")
     ads=_vendas(data)["google_ads"]
     ads["gasto"]=round(sum(int((r.get("metrics") or {}).get("costMicros") or 0) for r in rows)/1_000_000,2)
     ads["cliques"]=sum(int((r.get("metrics") or {}).get("clicks") or 0) for r in rows)
+    ads["impressoes"]=sum(int((r.get("metrics") or {}).get("impressions") or 0) for r in rows)
+    # "Saldo gasto" do card = custo real dos últimos 30 dias (mesmo número
+    # de "gasto", mantido para compatibilidade).
+    ads["saldo_gasto"]=ads["gasto"]
     ads["periodo"]="últimos 30 dias"; ads["status"]="oficial via Google Ads API"
     try:
         budgets=query("SELECT account_budget.adjusted_spending_limit_micros, account_budget.amount_served_micros, account_budget.status FROM account_budget WHERE account_budget.status = 'APPROVED'")
-        saldos=[]
+        investidos=[]; restantes=[]
         for r in budgets:
             b=r.get("accountBudget") or {}
             if b.get("adjustedSpendingLimitMicros") is not None and b.get("amountServedMicros") is not None:
-                saldos.append((int(b["adjustedSpendingLimitMicros"])-int(b["amountServedMicros"]))/1_000_000)
-        ads["saldo"]=round(sum(saldos),2) if saldos else None
+                limite=int(b["adjustedSpendingLimitMicros"])/1_000_000
+                servido=int(b["amountServedMicros"])/1_000_000
+                investidos.append(limite); restantes.append(limite-servido)
+        # Saldo investido = limite aprovado lido; restante = limite - servido.
+        ads["investido"]=round(sum(investidos),2) if investidos else None
+        ads["saldo"]=round(sum(restantes),2) if restantes else None
     except Exception:
-        ads["saldo"]=None  # sem leitura real de saldo: oculto, nunca estimado
+        ads["investido"]=None; ads["saldo"]=None  # sem leitura real: null, nunca estimado
 
 def update_site_ga4(data):
     """GA4 Data API somente leitura: sessões (visitas) e evento click_checkout

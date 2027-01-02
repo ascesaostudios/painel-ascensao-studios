@@ -1,7 +1,7 @@
 # Segurança — relatório
 
 - **Repositório público**: tudo aqui é visível para quem tiver o link.
-  Por isso: saldo do Ads só com leitura real do robô (oculto sem leitura),
+  Por isso: valores do Ads só com leitura real do robô (“—” sem leitura),
   sem faturamento/lucro/reembolso exibidos, sem dados
   pessoais além dos perfis públicos das marcas.
 - **Segredos**: tokens só nos Secrets do GitHub (`IG_ACCESS_TOKEN`,

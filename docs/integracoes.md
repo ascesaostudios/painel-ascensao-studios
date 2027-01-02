@@ -13,7 +13,7 @@
 
 ## Regras comerciais
 - Kiwify: guardar/exibir **somente quantidade vendida**. O robô descarta valor e reembolsos mesmo se a API devolver.
-- Ads: gasto e cliques dos últimos 30 dias. Saldo só aparece se `account_budget` finito devolver limite ajustado e valor servido; sem essa leitura, `saldo: null` e oculto. Nunca estimar pelo Pix.
+- Ads (4 cards): cliques, impressões e saldo gasto (custo) dos últimos 30 dias (`metrics.clicks/impressions/cost_micros`); saldo investido = limite ajustado aprovado de `account_budget` e saldo restante = limite − valor servido, só se a API devolver os dois. Sem leitura, valor `null` → card “—/aguardando”. Nunca estimar pelo Pix.
 - Site: GA4 só conta após consentimento LGPD do visitante; sem GA4 configurado no site, não há visitas/cliques reais para ler.
 - Falha mantém último número real; segredos só nos Secrets do GitHub.
 
