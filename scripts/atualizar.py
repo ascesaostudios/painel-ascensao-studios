@@ -244,6 +244,48 @@ def update_facebook_oficial(data):
     if pagina.get("name"):
         data["facebook"]["usuario"] = pagina["name"]
 
+    # Visualizações, reações e comentários: soma oficial das publicações
+    # da Página. Page Insights exige Página maior; por publicação funciona
+    # com o token da Página já guardado, sem inventar número.
+    page_token = pagina.get("access_token")
+    if not page_token:
+        raise RuntimeError("sem token da Página para ler publicações")
+    total_reacoes = total_comentarios = total_views = 0
+    posts_lidos = views_lidos = 0
+    caminho = f"/{pagina['id']}/published_posts"
+    params = {
+        "fields": ("id,reactions.summary(true),comments.summary(true),"
+                   "insights.metric(post_media_view){values}"),
+        "limit": 100,
+    }
+    while caminho:
+        lote = api(caminho, params, tok=page_token)
+        for post in lote.get("data") or []:
+            posts_lidos += 1
+            total_reacoes += int(((post.get("reactions") or {}).get("summary") or {}).get("total_count") or 0)
+            total_comentarios += int(((post.get("comments") or {}).get("summary") or {}).get("total_count") or 0)
+            for metrica in ((post.get("insights") or {}).get("data") or []):
+                if metrica.get("name") == "post_media_view":
+                    valores = metrica.get("values") or []
+                    if valores and valores[-1].get("value") is not None:
+                        total_views += int(valores[-1]["value"])
+                        views_lidos += 1
+        proxima = ((lote.get("paging") or {}).get("next") or "")
+        if not proxima:
+            break
+        parsed = urllib.parse.urlparse(proxima)
+        caminho = parsed.path.replace("/v26.0", "", 1)
+        params = dict(urllib.parse.parse_qsl(parsed.query))
+        params.pop("access_token", None)
+    if posts_lidos:
+        data["facebook"]["publicacoes"] = posts_lidos
+        data["facebook"]["reacoes"] = total_reacoes
+        data["facebook"]["comentarios"] = total_comentarios
+        data["facebook"]["visualizacoes"] = total_views if views_lidos else None
+        data["facebook"]["metricas_status"] = (
+            "oficial via API da Meta" if views_lidos
+            else "reações/comentários oficiais; visualizações aguardando leitura")
+
 
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))

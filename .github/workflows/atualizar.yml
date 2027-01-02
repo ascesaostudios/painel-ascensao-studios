@@ -1,7 +1,8 @@
-name: Atualizar painel todo dia
+name: Atualizar painel de hora em hora
 
 on:
   schedule:
+    # De hora em hora
     - cron: "*/10 * * * *"
   workflow_dispatch:
 
@@ -27,5 +28,5 @@ jobs:
           git config user.name "painel-ascensao"
           git config user.email "actions@github.com"
           git add data.json
-          git diff --cached --quiet || git commit -m "Atualizar painel"
+          git diff --cached --quiet || git commit -m "Atualiza números do painel"
           git push

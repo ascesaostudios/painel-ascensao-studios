@@ -158,14 +158,15 @@ fetch("data.json?v=" + Date.now())
              d.youtube.usuario, d.youtube.url, d.youtube.inscritos, "inscritos",
              [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes], ["Comentários", d.youtube.comentarios]]),
       cartao("Facebook", "f", "#1877f2",
-             d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores", []),
+             d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores",
+             [["Visualizações", d.facebook.visualizacoes], ["Curtidas/Reações", d.facebook.reacoes], ["Comentários", d.facebook.comentarios]]),
     ].join("");
 
     const v=d.vendas||{}, ads=v.google_ads||{}, kw=v.kiwify||{}, site=v.site||{}, igd=v.instagram_digitall||{};
     const moeda=n=>n==null?null:Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
     document.getElementById("cartoes-vendas").innerHTML=[
       cartao("Google Ads","G","#4285f4","Ebooks Práticos Digitais","https://ads.google.com/",ads.cliques,"cliques",[["Gasto",moeda(ads.gasto)],["Saldo",moeda(ads.saldo)],["Estado",ads.status||"aguardando"]]),
-      cartao("Kiwify","K","#00a86b","Ascensão Digitall","https://kiwify.com.br/",kw.vendas,"vendas",[["Valor",moeda(kw.valor)],["Reembolsos",kw.reembolsos],["Estado",kw.status||"aguardando"]]),
+      cartao("Kiwify","K","#00a86b","Ascensão Digitall","https://kiwify.com.br/",kw.vendas,"vendas",[["Estado",kw.status||"aguardando"]]),
       cartao("Site Digitall","↗","#c8a45d","ascensao-digitall","https://ascesaostudios.github.io/ascensao-digitall/",site.visitas,"visitas",[["Produtos clicados",site.produtos_clicados],["Estado",site.status||"aguardando"]]),
       cartao("Instagram Digitall","◎","linear-gradient(45deg,#f09433,#dc2743,#bc1888)",igd.usuario||"@ascensao.digitall",igd.url||"https://instagram.com/ascensao.digitall",igd.seguidores,"seguidores",[["Publicações",igd.publicacoes],["Estado",igd.status||"aguardando"]])
     ].join("");
