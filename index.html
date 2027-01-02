@@ -159,7 +159,7 @@ fetch("data.json?v=" + Date.now())
              [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes], ["Comentários", d.youtube.comentarios]]),
       cartao("Facebook", "f", "#1877f2",
              d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores",
-             [["Visualizações", d.facebook.visualizacoes], ["Curtidas/Reações", d.facebook.reacoes], ["Comentários", d.facebook.comentarios]]),
+             [["Visualizações", d.facebook.visualizacoes], ["Curtidas/Reações", (d.facebook.reacoes ?? d.facebook.curtidas)], ["Comentários", d.facebook.comentarios]]),
     ].join("");
 
     const v=d.vendas||{}, ads=v.google_ads||{}, kw=v.kiwify||{}, site=v.site||{}, igd=v.instagram_digitall||{};
