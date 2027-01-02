@@ -3,17 +3,24 @@
 | Frente | Fonte | Estado |
 |---|---|---|
 | Instagram Studios | Graph API oficial (`IG_ACCESS_TOKEN`) | ativa no robô |
-| YouTube Studios | Data API v3 (`YT_API_KEY`), inclui comentários por vídeo | ativa no robô |
-| Facebook Studios | Graph API da Página (`FB_ACCESS_TOKEN`): seguidores, visualizações, reações, comentários por publicação | ativa no robô |
-| TikTok Studios | leitura pública da página | ativa, frágil (pode falhar; mantém número anterior) |
-| Visitas site Studios | contador hits.sh (chave visitas-v2) | ativa |
-| Botão Atualizar agora | Worker Cloudflare público que dispara o workflow | ativo; clicar reinicia o cronômetro |
-| Kiwify (vendas) | — | **aguardando conexão** (só quantidade vendida quando conectar) |
-| Google Ads (gasto/cliques/saldo) | — | **aguardando conexão** (saldo só aparece se o robô ler valor real; sem leitura, oculto) |
-| Site Digitall (visitas/cliques) | — | **aguardando Analytics** |
-| Instagram Digitall | — | **aguardando leitura** |
+| YouTube Studios | Data API v3 (`YT_API_KEY`), inclui comentários | ativa no robô |
+| Facebook Studios | Graph API da Página (`FB_ACCESS_TOKEN`) | ativa no robô |
+| TikTok Studios | leitura pública | ativa, frágil |
+| Instagram Digitall | leitura pública `@ascensao.digitall` | **implementada no robô**; ativa após publicar/rodar |
+| Kiwify | API oficial `/stats`, escopo só `stats` | código pronto; aguardando secrets |
+| Google Ads | Ads API somente leitura, 30 dias | código pronto; aguardando OAuth/developer token |
+| Site Digitall | GA4 Data API: sessões + `click_checkout`, 30 dias | código pronto; aguardando GA4/OAuth |
 
-Regras: falha de leitura mantém o último número real e registra status;
-integração só é anunciada como ativa depois de rodar de verdade.
-Segredos vivem apenas nos Secrets do GitHub — nunca no código ou no frontend.
+## Regras comerciais
+- Kiwify: guardar/exibir **somente quantidade vendida**. O robô descarta valor e reembolsos mesmo se a API devolver.
+- Ads: gasto e cliques dos últimos 30 dias. Saldo só aparece se `account_budget` finito devolver limite ajustado e valor servido; sem essa leitura, `saldo: null` e oculto. Nunca estimar pelo Pix.
+- Site: GA4 só conta após consentimento LGPD do visitante; sem GA4 configurado no site, não há visitas/cliques reais para ler.
+- Falha mantém último número real; segredos só nos Secrets do GitHub.
+
+## Secrets que faltam criar (nomes exatos)
+Kiwify (Apps > API, chave **só com `stats`**): `KIWIFY_CLIENT_ID`, `KIWIFY_CLIENT_SECRET`, `KIWIFY_ACCOUNT_ID`.
+Google OAuth somente leitura (escopos Ads + Analytics readonly): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`.
+Ads: `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`, opcional `GOOGLE_ADS_LOGIN_CUSTOMER_ID`.
+GA4: `GA4_PROPERTY_ID` (ID numérico da propriedade) e preencher `GA4_MEASUREMENT_ID` (G-...) no site Digitall.
+
 A chave da Meta dura ~60 dias; renovar por volta de 26/02/2027 se parar.

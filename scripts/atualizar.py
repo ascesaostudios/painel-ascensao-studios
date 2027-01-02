@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atualiza data.json com números públicos das redes da Ascensão Studios.
+"""Atualiza data.json: Studios + Digitall, só leitura e só números reais.
 
 Roda todo dia no GitHub Actions. Se uma rede bloquear a leitura,
 mantém o último número conhecido em vez de apagar.
@@ -287,10 +287,115 @@ def update_facebook_oficial(data):
             else "reações/comentários oficiais; visualizações aguardando leitura")
 
 
+# ---------------- Ascensão Digitall ----------------
+
+def _vendas(data):
+    v=data.setdefault("vendas",{})
+    v.setdefault("google_ads",{"gasto":None,"cliques":None,"saldo":None,"status":"aguardando conexão/leitura"})
+    v.setdefault("kiwify",{"vendas":None,"status":"aguardando conexão/leitura"})
+    v.setdefault("site",{"visitas":None,"produtos_clicados":None,"status":"aguardando Analytics"})
+    v.setdefault("instagram_digitall",{"usuario":"@ascensao.digitall","url":"https://instagram.com/ascensao.digitall","seguidores":None,"publicacoes":None,"status":"aguardando leitura"})
+    # Regra do Chefinho: nunca guardar/exibir valor ou reembolso de vendas.
+    v["kiwify"].pop("valor",None); v["kiwify"].pop("reembolsos",None)
+    return v
+
+def _json_request(url, headers=None, body=None, form=False):
+    data=None; h={**HEADERS,**(headers or {})}
+    if body is not None:
+        if form:
+            data=urllib.parse.urlencode(body).encode(); h["Content-Type"]="application/x-www-form-urlencoded"
+        else:
+            data=json.dumps(body).encode(); h["Content-Type"]="application/json"
+    req=urllib.request.Request(url,data=data,headers=h,method="POST" if body is not None else "GET")
+    with urllib.request.urlopen(req,timeout=30) as r:
+        return json.loads(r.read().decode("utf-8","ignore") or "{}")
+
+def update_instagram_digitall(data):
+    """Leitura pública do perfil comercial; sem login e sem inventar."""
+    url="https://www.instagram.com/api/v1/users/web_profile_info/?username=ascensao.digitall"
+    payload=_json_request(url,{"x-ig-app-id":"936619743392459"})
+    user=payload["data"]["user"]; ig=_vendas(data)["instagram_digitall"]
+    ig["seguidores"]=user["edge_followed_by"]["count"]
+    ig["publicacoes"]=user["edge_owner_to_timeline_media"]["count"]
+    ig["status"]="leitura pública do Instagram"
+
+def update_kiwify(data):
+    """API oficial, escopo stats: guarda SOMENTE total_sales (quantidade).
+    Secrets: KIWIFY_CLIENT_ID, KIWIFY_CLIENT_SECRET, KIWIFY_ACCOUNT_ID.
+    Criar chave só com stats; nunca financial/sales_refund."""
+    cid=os.environ.get("KIWIFY_CLIENT_ID","").strip(); sec=os.environ.get("KIWIFY_CLIENT_SECRET","").strip(); acc=os.environ.get("KIWIFY_ACCOUNT_ID","").strip()
+    if not (cid and sec and acc): raise RuntimeError("aguardando secrets Kiwify (só stats)")
+    tok=_json_request("https://public-api.kiwify.com/v1/oauth/token",body={"client_id":cid,"client_secret":sec},form=True)["access_token"]
+    hoje=agora_brasil().date().isoformat()
+    qs=urllib.parse.urlencode({"start_date":"2026-01-01","end_date":hoje})
+    stats=_json_request(f"https://public-api.kiwify.com/v1/stats?{qs}",{"Authorization":f"Bearer {tok}","x-kiwify-account-id":acc})
+    if not isinstance(stats.get("total_sales"),(int,float)): raise RuntimeError("Kiwify não retornou total_sales")
+    kw=_vendas(data)["kiwify"]; kw.clear(); kw.update({"vendas":int(stats["total_sales"]),"periodo":"desde 01/01/2026","status":"oficial via API Kiwify (só quantidade)"})
+
+def _google_token():
+    cid=os.environ.get("GOOGLE_CLIENT_ID","").strip(); sec=os.environ.get("GOOGLE_CLIENT_SECRET","").strip(); ref=os.environ.get("GOOGLE_REFRESH_TOKEN","").strip()
+    if not (cid and sec and ref): raise RuntimeError("aguardando OAuth Google somente leitura")
+    return _json_request("https://oauth2.googleapis.com/token",body={"client_id":cid,"client_secret":sec,"refresh_token":ref,"grant_type":"refresh_token"},form=True)["access_token"]
+
+def update_google_ads(data):
+    """Ads API somente leitura: gasto/cliques 30d. Saldo só se account_budget
+    finito devolver limite ajustado e valor servido; senão permanece None/oculto.
+    Secrets: GOOGLE_* OAuth, GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CUSTOMER_ID
+    (+ GOOGLE_ADS_LOGIN_CUSTOMER_ID opcional)."""
+    dev=os.environ.get("GOOGLE_ADS_DEVELOPER_TOKEN","").strip(); cust=re.sub(r"\D","",os.environ.get("GOOGLE_ADS_CUSTOMER_ID",""))
+    if not (dev and cust): raise RuntimeError("aguardando Ads API (developer token/customer id)")
+    headers={"Authorization":f"Bearer {_google_token()}","developer-token":dev}
+    login=re.sub(r"\D","",os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID",""))
+    if login: headers["login-customer-id"]=login
+    base=f"https://googleads.googleapis.com/v21/customers/{cust}/googleAds:searchStream"
+    def query(q):
+        rows=[]
+        for chunk in _json_request(base,headers,{"query":q}):
+            rows.extend(chunk.get("results") or [])
+        return rows
+    rows=query("SELECT metrics.cost_micros, metrics.clicks FROM customer WHERE segments.date DURING LAST_30_DAYS")
+    if not rows: raise RuntimeError("Ads API sem linhas de métricas")
+    ads=_vendas(data)["google_ads"]
+    ads["gasto"]=round(sum(int((r.get("metrics") or {}).get("costMicros") or 0) for r in rows)/1_000_000,2)
+    ads["cliques"]=sum(int((r.get("metrics") or {}).get("clicks") or 0) for r in rows)
+    ads["periodo"]="últimos 30 dias"; ads["status"]="oficial via Google Ads API"
+    try:
+        budgets=query("SELECT account_budget.adjusted_spending_limit_micros, account_budget.amount_served_micros, account_budget.status FROM account_budget WHERE account_budget.status = 'APPROVED'")
+        saldos=[]
+        for r in budgets:
+            b=r.get("accountBudget") or {}
+            if b.get("adjustedSpendingLimitMicros") is not None and b.get("amountServedMicros") is not None:
+                saldos.append((int(b["adjustedSpendingLimitMicros"])-int(b["amountServedMicros"]))/1_000_000)
+        ads["saldo"]=round(sum(saldos),2) if saldos else None
+    except Exception:
+        ads["saldo"]=None  # sem leitura real de saldo: oculto, nunca estimado
+
+def update_site_ga4(data):
+    """GA4 Data API somente leitura: sessões (visitas) e evento click_checkout
+    já emitido pelo site após consentimento. Secret GA4_PROPERTY_ID + GOOGLE_*."""
+    prop=re.sub(r"\D","",os.environ.get("GA4_PROPERTY_ID",""))
+    if not prop: raise RuntimeError("aguardando GA4_PROPERTY_ID")
+    headers={"Authorization":f"Bearer {_google_token()}"}
+    url=f"https://analyticsdata.googleapis.com/v1beta/properties/{prop}:runReport"
+    def report(body): return _json_request(url,headers,body)
+    base={"dateRanges":[{"startDate":"30daysAgo","endDate":"today"}]}
+    s=report({**base,"metrics":[{"name":"sessions"}]})
+    vals=[r.get("metricValues") or [] for r in s.get("rows") or []]
+    if not vals or not vals[0]: raise RuntimeError("GA4 sem sessões no período")
+    site=_vendas(data)["site"]; site["visitas"]=int(float(vals[0][0].get("value") or 0))
+    e=report({**base,"dimensions":[{"name":"eventName"}],"metrics":[{"name":"eventCount"}],"dimensionFilter":{"filter":{"fieldName":"eventName","stringFilter":{"value":"click_checkout"}}}})
+    clicks=0
+    for r in e.get("rows") or []:
+        mv=r.get("metricValues") or []
+        if mv: clicks+=int(float(mv[0].get("value") or 0))
+    site["produtos_clicados"]=clicks; site["periodo"]="últimos 30 dias"; site["status"]="oficial via GA4 (após consentimento)"
+
+
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
+    _vendas(data)
     for name, fn in [("youtube", update_youtube), ("tiktok", update_tiktok),
-                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial), ("youtube oficial", update_youtube_oficial), ("facebook oficial", update_facebook_oficial)]:
+                     ("instagram", update_instagram), ("instagram oficial", update_instagram_oficial), ("youtube oficial", update_youtube_oficial), ("facebook oficial", update_facebook_oficial), ("instagram digitall", update_instagram_digitall), ("kiwify", update_kiwify), ("google ads", update_google_ads), ("site ga4", update_site_ga4)]:
         try:
             fn(data)
             print(f"{name}: atualizado")
