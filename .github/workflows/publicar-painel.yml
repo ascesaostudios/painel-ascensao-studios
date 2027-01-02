@@ -23,10 +23,13 @@ jobs:
           find "$SRC" -type f | sort
           cp -a "$SRC"/. .
           cp /tmp/data.json data.json
+          echo "=== atualizar.yml do ZIP ==="
+          cat .github/workflows/atualizar.yml
+          echo "=== fim atualizar.yml ==="
+          git checkout HEAD -- .github/workflows/atualizar.yml .github/workflows/publicar-painel.yml
           rm -f painel-sem-digitall.zip
           rm -f testes/test_digitall.py docs/conectar-google-ads.md docs/conectar-kiwify.md docs/conectar-site-analytics.md
           find . -type f -iname '*digitall*' -not -path './.git/*' -print -delete
-          rm -f .github/workflows/publicar-painel.yml
           echo "Referencias restantes a Digitall (exceto data.json):"
           grep -RIn --exclude=data.json -i digitall . --exclude-dir=.git || true
           git config user.name "github-actions[bot]"
