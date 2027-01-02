@@ -24,3 +24,8 @@ Ads: `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`, opcional `GOOGLE_AD
 GA4: `GA4_PROPERTY_ID` (ID numérico da propriedade) e preencher `GA4_MEASUREMENT_ID` (G-...) no site Digitall.
 
 A chave da Meta dura ~60 dias; renovar por volta de 26/02/2027 se parar.
+
+
+## Facebook — totais gerais
+
+O robô pagina todas as `published_posts` da Página e soma reações (curtidas) e comentários pelos summaries oficiais. Visualizações vêm dos insights de cada publicação (`fb_reels_total_plays`/`blue_reels_play_count` para reels, `post_media_view`/`post_video_views`/`total_video_views` para demais), escolhendo uma métrica por conteúdo para não duplicar. Se alguma publicação não devolver views, o total geral fica `null`/aguardando — nunca parcial disfarçado de total.

@@ -101,6 +101,8 @@ t("engajamento sem dados vazio", graf.engajamentoAtual({}).length === 0);
 const studiosHtml = renderViews(structuredClone(D), 30);
 for (const id of ["grafico-seguidores","grafico-views","grafico-engajamento","legenda-seguidores","legenda-views"])
   t("canvas/legenda " + id, studiosHtml.includes('id="' + id + '"'));
+for (const rotulo of ["Facebook — visualizações geral","Facebook — curtidas geral","Facebook — comentários geral"])
+  t("card " + rotulo, studiosHtml.includes(rotulo));
 t("filtro 90 dias presente", studiosHtml.includes('data-periodo="90"'));
 const grafJs = ler("assets/js/grafico.js");
 t("tooltip e legenda clicável", grafJs.includes("grafico-tooltip") && grafJs.includes("aria-pressed"));

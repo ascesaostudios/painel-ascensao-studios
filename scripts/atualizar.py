@@ -214,6 +214,96 @@ def update_youtube_oficial(data):
     data["youtube"]["comentarios_status"] = "oficial via API do YouTube"
 
 
+def _fb_valor_insight(payload, nomes):
+    """Primeiro valor numérico, na ordem de preferência, sem somar
+    métricas equivalentes (post_media_view x plays de reel, etc.)."""
+    achados = {}
+    for metrica in (payload or {}).get("data") or []:
+        valores = metrica.get("values") or []
+        if valores and isinstance(valores[-1].get("value"), (int, float)):
+            achados[metrica.get("name")] = int(valores[-1]["value"])
+    for nome in nomes:
+        if nome in achados:
+            return achados[nome]
+    return None
+
+def _facebook_views_publicacao(api, post, page_token):
+    """Visualizações reais de uma publicação. Tenta em lote e, se a
+    Meta recusar alguma métrica para o tipo do conteúdo, tenta uma a
+    uma. Retorna None quando nada foi lido (nunca inventa zero)."""
+    metricas = ["fb_reels_total_plays", "blue_reels_play_count",
+                "post_media_view", "post_video_views"]
+    alvos = [post.get("id")]
+    # Vídeo/reel: o objeto do vídeo pode ter insights próprios.
+    for anexo in ((post.get("attachments") or {}).get("data") or []):
+        alvo = ((anexo.get("target") or {}).get("id"))
+        if alvo and alvo not in alvos:
+            alvos.append(alvo)
+    if post.get("object_id") and post["object_id"] not in alvos:
+        alvos.append(post["object_id"])
+    for alvo in alvos:
+        if not alvo:
+            continue
+        try:
+            lote = api(f"/{alvo}/insights",
+                       {"metric": ",".join(metricas), "period": "lifetime"},
+                       tok=page_token)
+            valor = _fb_valor_insight(lote, metricas + ["total_video_views"])
+            if valor is not None:
+                return valor
+        except Exception:
+            pass
+        for metrica in metricas + ["total_video_views"]:
+            try:
+                um = api(f"/{alvo}/insights",
+                         {"metric": metrica, "period": "lifetime"},
+                         tok=page_token)
+                valor = _fb_valor_insight(um, [metrica])
+                if valor is not None:
+                    return valor
+            except Exception:
+                continue
+    return None
+
+def _facebook_totais(api, page_id, page_token):
+    total_reacoes = total_comentarios = total_views = 0
+    posts_lidos = views_lidos = 0
+    caminho = f"/{page_id}/published_posts"
+    params = {
+        "fields": ("id,object_id,attachments{target{id}},"
+                   "reactions.limit(0).summary(true),"
+                   "comments.limit(0).summary(true)"),
+        "limit": 100,
+    }
+    while caminho:
+        lote = api(caminho, params, tok=page_token)
+        for post in lote.get("data") or []:
+            posts_lidos += 1
+            total_reacoes += int(((post.get("reactions") or {}).get("summary") or {}).get("total_count") or 0)
+            total_comentarios += int(((post.get("comments") or {}).get("summary") or {}).get("total_count") or 0)
+            views = _facebook_views_publicacao(api, post, page_token)
+            if views is not None:
+                total_views += views
+                views_lidos += 1
+        proxima = ((lote.get("paging") or {}).get("next") or "")
+        if not proxima:
+            break
+        parsed = urllib.parse.urlparse(proxima)
+        caminho = parsed.path.replace("/v26.0", "", 1)
+        params = dict(urllib.parse.parse_qsl(parsed.query))
+        params.pop("access_token", None)
+    completo = posts_lidos and views_lidos == posts_lidos
+    return {
+        "publicacoes": posts_lidos,
+        "reacoes": total_reacoes if posts_lidos else None,
+        "comentarios": total_comentarios if posts_lidos else None,
+        # Só exibe total geral se leu views de todas; parcial seria número errado.
+        "visualizacoes": total_views if completo else None,
+        "metricas_status": (
+            "oficial via API da Meta (totais gerais)" if completo
+            else "curtidas/comentários oficiais; visualizações aguardando leitura completa"),
+    }
+
 def update_facebook_oficial(data):
     """Seguidores da Página do Facebook via API da Meta, usando a chave
     guardada no cofre do GitHub (Secret FB_ACCESS_TOKEN)."""
@@ -244,47 +334,14 @@ def update_facebook_oficial(data):
     if pagina.get("name"):
         data["facebook"]["usuario"] = pagina["name"]
 
-    # Visualizações, reações e comentários: soma oficial das publicações
-    # da Página. Page Insights exige Página maior; por publicação funciona
-    # com o token da Página já guardado, sem inventar número.
-    page_token = pagina.get("access_token")
-    if not page_token:
-        raise RuntimeError("sem token da Página para ler publicações")
-    total_reacoes = total_comentarios = total_views = 0
-    posts_lidos = views_lidos = 0
-    caminho = f"/{pagina['id']}/published_posts"
-    params = {
-        "fields": ("id,reactions.summary(true),comments.summary(true),"
-                   "insights.metric(post_media_view){values}"),
-        "limit": 100,
-    }
-    while caminho:
-        lote = api(caminho, params, tok=page_token)
-        for post in lote.get("data") or []:
-            posts_lidos += 1
-            total_reacoes += int(((post.get("reactions") or {}).get("summary") or {}).get("total_count") or 0)
-            total_comentarios += int(((post.get("comments") or {}).get("summary") or {}).get("total_count") or 0)
-            for metrica in ((post.get("insights") or {}).get("data") or []):
-                if metrica.get("name") == "post_media_view":
-                    valores = metrica.get("values") or []
-                    if valores and valores[-1].get("value") is not None:
-                        total_views += int(valores[-1]["value"])
-                        views_lidos += 1
-        proxima = ((lote.get("paging") or {}).get("next") or "")
-        if not proxima:
-            break
-        parsed = urllib.parse.urlparse(proxima)
-        caminho = parsed.path.replace("/v26.0", "", 1)
-        params = dict(urllib.parse.parse_qsl(parsed.query))
-        params.pop("access_token", None)
-    if posts_lidos:
-        data["facebook"]["publicacoes"] = posts_lidos
-        data["facebook"]["reacoes"] = total_reacoes
-        data["facebook"]["comentarios"] = total_comentarios
-        data["facebook"]["visualizacoes"] = total_views if views_lidos else None
-        data["facebook"]["metricas_status"] = (
-            "oficial via API da Meta" if views_lidos
-            else "reações/comentários oficiais; visualizações aguardando leitura")
+    # Totais gerais da Página: soma de TODAS as publicações publicadas
+    # (posts, fotos, vídeos e reels), paginando até acabar. Curtidas =
+    # reações totais; comentários = summary oficial; visualizações =
+    # insights por publicação, sem somar métricas equivalentes do mesmo
+    # conteúdo (evita duplicar reel/vídeo).
+    totais = _facebook_totais(api, pagina["id"], page_token)
+    if totais["publicacoes"]:
+        data["facebook"].update(totais)
 
 
 # ---------------- Ascensão Digitall ----------------

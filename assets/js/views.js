@@ -41,6 +41,12 @@ export function renderViews(D, periodo){
     ${card("▶️ YouTube — inscritos",fmt(yt.inscritos),"",fmt(yt.videos)+" vídeos · "+fmt(yt.visualizacoes)+" visualizações · "+fmt(yt.comentarios)+" comentários",yt.comentarios==null?aguardando(yt.comentarios_status):"")}
     ${card("👍 Facebook — seguidores",fmt(fb.seguidores),"",esc(fb.usuario||""),fb.seguidores==null?aguardando(fb.metricas_status):"")}
   </div>
+  <h2 class="sec">👍 Facebook — geral (todas as publicações)</h2>
+  <div class="grid">
+    ${card("👀 Facebook — visualizações geral",fmt(fb.visualizacoes),"",fb.publicacoes?fmt(fb.publicacoes)+" publicações somadas":"",fb.visualizacoes==null?aguardando(fb.metricas_status):"")}
+    ${card("❤️ Facebook — curtidas geral",fmt(fb.reacoes),"","reações de todas as publicações",fb.reacoes==null?aguardando(fb.metricas_status):"")}
+    ${card("💬 Facebook — comentários geral",fmt(fb.comentarios),"","comentários de todas as publicações",fb.comentarios==null?aguardando(fb.metricas_status):"")}
+  </div>
   <h2 class="sec">📈 Gráficos detalhados</h2>
   <div class="filtros" role="group" aria-label="Período do histórico">
     ${[7,30,90,0].map(p=>`<button data-periodo="${p}" class="${periodo===p?"ativo":""}">${p===0?"Tudo":p+" dias"}</button>`).join("")}
