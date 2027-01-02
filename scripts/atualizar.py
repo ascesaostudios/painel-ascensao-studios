@@ -114,8 +114,12 @@ def update_instagram_oficial(data):
     def api(path, params):
         qs = urllib.parse.urlencode({**params, "access_token": token})
         req = urllib.request.Request(f"{base}{path}?{qs}", headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8", "ignore"))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            corpo=e.read().decode("utf-8","ignore")[:600]
+            raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
 
     me = api("/me", {"fields": "user_id,username,followers_count,media_count"})
     if me.get("followers_count") is not None:
@@ -164,8 +168,12 @@ def update_youtube_oficial(data):
         qs = urllib.parse.urlencode({**params, "key": key})
         req = urllib.request.Request(
             f"https://www.googleapis.com/youtube/v3/{endpoint}?{qs}", headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8", "ignore"))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            corpo=e.read().decode("utf-8","ignore")[:600]
+            raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
 
     payload = api("channels", {
         "part": "statistics,contentDetails", "forHandle": "@ascensao.studios",
@@ -229,8 +237,12 @@ def update_facebook_oficial(data):
         qs = urllib.parse.urlencode({**params, "access_token": tok})
         req = urllib.request.Request(
             f"https://graph.facebook.com/v26.0{path}?{qs}", headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8", "ignore"))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8", "ignore"))
+        except urllib.error.HTTPError as e:
+            corpo=e.read().decode("utf-8","ignore")[:600]
+            raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
 
     contas = api("/me/accounts", {"fields": "id,name,access_token,followers_count,fan_count"})
     paginas = contas.get("data") or []
