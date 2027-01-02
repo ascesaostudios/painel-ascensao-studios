@@ -302,15 +302,34 @@ def main():
     # Data e hora completas, com o fuso de São Paulo explícito (-03:00),
     # para o painel nunca mostrar o dia seguinte por causa do UTC.
     data["atualizado_em"] = agora.isoformat(timespec="seconds")
+    # Histórico diário p/ gráficos detalhados: seguidores por rede,
+    # visualizações e engajamento. Só o que foi lido de verdade (None =
+    # sem leitura, vira buraco no gráfico; passado não é inventado).
+    ig30 = data["instagram"].get("ultimos_30_dias") or {}
     entry = {
         "data": today,
         "instagram_seguidores": data["instagram"].get("seguidores"),
         "youtube_inscritos": data["youtube"].get("inscritos"),
         "tiktok_seguidores": data["tiktok"].get("seguidores"),
+        "facebook_seguidores": data["facebook"].get("seguidores"),
+        "instagram_views_30d": ig30.get("views"),
+        "instagram_interacoes_30d": ig30.get("interacoes"),
+        "youtube_visualizacoes": data["youtube"].get("visualizacoes"),
+        "facebook_visualizacoes": data["facebook"].get("visualizacoes"),
+        "facebook_reacoes": data["facebook"].get("reacoes"),
+        "facebook_comentarios": data["facebook"].get("comentarios"),
+        "youtube_comentarios": data["youtube"].get("comentarios"),
+        "tiktok_curtidas": data["tiktok"].get("curtidas"),
     }
-    hist = [h for h in data.get("historico", []) if h.get("data") != today]
-    hist.append(entry)
-    data["historico"] = hist[-365:]
+    # Limpa o histórico: remove datas futuras (erro antigo de UTC, quando o
+    # robô gravava o dia seguinte), duplicadas do mesmo dia e ordena.
+    por_data = {}
+    for h in data.get("historico", []):
+        d = h.get("data") or ""
+        if d and d <= today:
+            por_data[d] = h
+    por_data[today] = entry
+    data["historico"] = [por_data[d] for d in sorted(por_data)][-365:]
     DATA.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("data.json salvo")
 

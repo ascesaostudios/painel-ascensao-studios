@@ -41,13 +41,28 @@ export function renderViews(D, periodo){
     ${card("▶️ YouTube — inscritos",fmt(yt.inscritos),"",fmt(yt.videos)+" vídeos · "+fmt(yt.visualizacoes)+" visualizações · "+fmt(yt.comentarios)+" comentários",yt.comentarios==null?aguardando(yt.comentarios_status):"")}
     ${card("👍 Facebook — seguidores",fmt(fb.seguidores),"",esc(fb.usuario||""),fb.seguidores==null?aguardando(fb.metricas_status):"")}
   </div>
-  <h2 class="sec">📈 Crescimento de seguidores</h2>
-  <div class="card">
-    <div class="filtros" role="group" aria-label="Período do histórico">
-      ${[7,30,0].map(p=>`<button data-periodo="${p}" class="${periodo===p?"ativo":""}">${p===0?"Tudo":p+" dias"}</button>`).join("")}
+  <h2 class="sec">📈 Gráficos detalhados</h2>
+  <div class="filtros" role="group" aria-label="Período do histórico">
+    ${[7,30,90,0].map(p=>`<button data-periodo="${p}" class="${periodo===p?"ativo":""}">${p===0?"Tudo":p+" dias"}</button>`).join("")}
+  </div>
+  <div class="card grafico-card">
+    <h3>👥 Seguidores por rede (histórico)</h3>
+    <div class="legenda" id="legenda-seguidores"></div>
+    <div class="grafico-wrap"><canvas id="grafico-seguidores" aria-label="Gráfico de seguidores por rede no histórico"></canvas></div>
+    <div class="sub" id="nota-seguidores"></div>
+  </div>
+  <div class="grid-graficos">
+    <div class="card grafico-card">
+      <h3>👀 Visualizações (histórico)</h3>
+      <div class="legenda" id="legenda-views"></div>
+      <div class="grafico-wrap"><canvas id="grafico-views" aria-label="Gráfico de visualizações no histórico"></canvas></div>
+      <div class="sub" id="nota-views"></div>
     </div>
-    <canvas id="grafico" width="900" height="260" aria-label="Gráfico de seguidores no histórico"></canvas>
-    <div class="sub" id="grafico-nota"></div>
+    <div class="card grafico-card">
+      <h3>❤️ Engajamento Instagram (30 dias)</h3>
+      <div class="grafico-wrap"><canvas id="grafico-engajamento" aria-label="Gráfico de engajamento do Instagram nos últimos 30 dias"></canvas></div>
+      <div class="sub" id="nota-engajamento"></div>
+    </div>
   </div>
   <h2 class="sec">📊 Redes sociais</h2>
   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Rede</th><th>Perfil</th><th class="num">Seguidores</th><th class="num">Visualizações</th><th class="num">Curtidas</th><th class="num">Comentários</th></tr></thead><tbody>${linhasRedes}</tbody></table>

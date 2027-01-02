@@ -2,7 +2,7 @@
 import {$, formatarAtualizado} from "./utils.js";
 import {carregarDados} from "./dados.js";
 import {renderViews} from "./views.js";
-import {desenharGrafico} from "./grafico.js";
+import {desenharGraficos} from "./grafico.js";
 import {iniciarCronometro} from "./cronometro.js";
 
 let D = null, periodo = 30;
@@ -20,7 +20,7 @@ function mostrar(v) {
   $("#titulo").textContent = titulos[v][0];
   $("#subtitulo").textContent = titulos[v][1];
   if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
-  if (v === "studios") desenharGrafico(D, periodo);
+  if (v === "studios") requestAnimationFrame(() => desenharGraficos(D, periodo));
 }
 function render() {
   $("#conteudo").innerHTML = renderViews(D, periodo);
@@ -33,6 +33,13 @@ function render() {
   mostrar(titulos[ini] ? ini : "home");
 }
 document.querySelectorAll(".nav button").forEach(b => b.onclick = () => mostrar(b.dataset.view));
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (document.querySelector("#view-studios.ativa")) desenharGraficos(D, periodo);
+  }, 180);
+});
 iniciarCronometro($("#contador"), $("#atualizar-agora"));
 carregarDados()
   .then(d => { D = d; $("#atualizado").textContent = formatarAtualizado(d.atualizado_em); render(); })

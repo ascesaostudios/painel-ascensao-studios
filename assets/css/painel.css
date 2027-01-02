@@ -34,7 +34,18 @@ td.num,th.num{text-align:right}
 .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .filtros button{background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
 .filtros button.ativo{color:#0a1424;background:var(--gold);border-color:var(--gold);font-weight:700}
-canvas{width:100%;height:260px;display:block}
+canvas{width:100%;height:280px;display:block;touch-action:pan-y}
+.grafico-card{margin-bottom:16px}
+.grid-graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.grid-graficos .grafico-card{margin-bottom:0}
+.grafico-wrap{position:relative}
+.legenda{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.legenda-item{display:inline-flex;align-items:center;gap:7px;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.legenda-item:hover{border-color:var(--gold)}
+.legenda-item.oculta{opacity:.38;text-decoration:line-through}
+.legenda-cor{display:inline-block;width:11px;height:11px;border-radius:50%;flex:none;margin-right:2px}
+.grafico-tooltip{position:absolute;z-index:5;pointer-events:none;background:rgba(10,20,36,.94);border:1px solid var(--gold);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.6;box-shadow:0 8px 24px rgba(0,0,0,.5);min-width:150px}
+.grafico-tooltip b{color:var(--gold2)}
 .insight{border-left:3px solid var(--gold);padding:10px 14px;background:#101f38;border-radius:0 12px 12px 0;margin-bottom:10px;font-size:14px;line-height:1.55}
 .view{display:none}.view.ativa{display:block}
 .erro{background:#3a1620;border:1px solid #7a2b3d;padding:16px;border-radius:var(--radius)}
