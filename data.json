@@ -68,12 +68,7 @@
       "data": "2027-01-02",
       "instagram_seguidores": 1891,
       "youtube_inscritos": 1,
-      "tiktok_seguidores": 2,
-      "visualizacoes_totais": 23900,
-      "seguidores_totais": 1900,
-      "curtidas_totais": 3509,
-      "comentarios_totais": 744,
-      "compartilhamentos_totais": 17
+      "tiktok_seguidores": 0
     }
   ],
   "instagram": {
@@ -100,7 +95,7 @@
   },
   "tiktok": {
     "curtidas": 4,
-    "seguidores": 2,
+    "seguidores": 0,
     "url": "https://tiktok.com/@ascensao.studios",
     "usuario": "@ascensao.studios",
     "videos": 2
@@ -112,7 +107,8 @@
     "videos": 2,
     "visualizacoes": 41,
     "curtidas": 1,
-    "comentarios": 3
+    "comentarios": 3,
+    "comentarios_status": "oficial via API do YouTube"
   },
   "visualizacoes_totais": 23900,
   "seguidores_totais": 1900,
