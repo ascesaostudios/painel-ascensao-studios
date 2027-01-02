@@ -259,7 +259,15 @@ def update_facebook_oficial(data):
         "limit": 100,
     }
     while caminho:
-        lote = api(caminho, params, tok=page_token)
+        try:
+            lote = api(caminho, params, tok=page_token)
+        except Exception as e:
+            if 'insights' not in str(params.get('fields','')):
+                raise
+            print('facebook visualizações indisponíveis, relendo sem insights:', e)
+            params=dict(params)
+            params['fields']=params['fields'].replace(',insights.metric(post_media_view){values}','')
+            lote = api(caminho, params, tok=page_token)
         for post in lote.get("data") or []:
             posts_lidos += 1
             total_reacoes += int(((post.get("reactions") or {}).get("summary") or {}).get("total_count") or 0)
