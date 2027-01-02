@@ -73,49 +73,6 @@ def update_tiktok(data):
     m = re.search(r'"heartCount":(\d+)', html)
     if m:
         data["tiktok"]["curtidas"] = int(m.group(1))
-    m = re.search(r'"videoCount":(\d+)', html)
-    if m:
-        data["tiktok"]["videos"] = int(m.group(1))
-    # Totais por vídeo: soma playCount, comentários e compartilhamentos
-    # de cada vídeo do perfil, lidos do JSON embutido na página
-    # (sem repetir o mesmo vídeo).
-    vistos = {}
-
-    def walk(node):
-        if isinstance(node, dict):
-            stats = node.get("stats")
-            vid = node.get("id")
-            if isinstance(stats, dict) and stats.get("playCount") is not None and vid:
-                try:
-                    vistos[str(vid)] = {
-                        "play": int(stats["playCount"]),
-                        "comentarios": int(stats.get("commentCount") or 0),
-                        "compartilhamentos": int(stats.get("shareCount") or 0),
-                        "curtidas": int(stats.get("diggCount") or 0),
-                    }
-                except (TypeError, ValueError):
-                    pass
-            for v in node.values():
-                walk(v)
-        elif isinstance(node, list):
-            for v in node:
-                walk(v)
-
-    m = re.search(
-        r'<script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">(.*?)</script>',
-        html, re.S)
-    if m:
-        try:
-            walk(json.loads(m.group(1)))
-        except Exception:
-            pass
-    if vistos:
-        data["tiktok"]["visualizacoes"] = sum(v["play"] for v in vistos.values())
-        data["tiktok"]["comentarios"] = sum(v["comentarios"] for v in vistos.values())
-        data["tiktok"]["compartilhamentos"] = sum(
-            v["compartilhamentos"] for v in vistos.values())
-        if data["tiktok"].get("curtidas") is None:
-            data["tiktok"]["curtidas"] = sum(v["curtidas"] for v in vistos.values())
 
 
 def update_instagram(data):
@@ -135,7 +92,7 @@ def update_instagram_oficial(data):
     token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
     if not token:
         raise RuntimeError("sem chave oficial configurada")
-    base = "https://graph.facebook.com/v26.0"
+    base = "https://graph.instagram.com/v26.0"
 
     def api(path, params):
         qs = urllib.parse.urlencode({**params, "access_token": token})
@@ -143,13 +100,13 @@ def update_instagram_oficial(data):
         with urllib.request.urlopen(req, timeout=30) as resp:
             return json.loads(resp.read().decode("utf-8", "ignore"))
 
-    me = api("/17841447903943664", {"fields": "id,username,followers_count,media_count"})
+    me = api("/me", {"fields": "user_id,username,followers_count,media_count"})
     if me.get("followers_count") is not None:
         data["instagram"]["seguidores"] = me["followers_count"]
     if me.get("media_count") is not None:
         data["instagram"]["publicacoes"] = me["media_count"]
 
-    ig_id = me.get("id") or "me"
+    ig_id = me.get("user_id") or "me"
     agora = int(time.time())
     metricas = "views,reach,accounts_engaged,total_interactions,likes,comments,shares,saves,profile_links_taps"
     resp = api(f"/{ig_id}/insights", {
@@ -179,67 +136,6 @@ def update_instagram_oficial(data):
             "visitas_perfil": valores.get("profile_links_taps", antigo.get("visitas_perfil")),
         }
 
-    # Totais de todas as mídias: soma views, curtidas, comentários e
-    # compartilhamentos de todas as publicações, uma a uma, pelos
-    # insights oficiais de cada mídia.
-    try:
-        somas = {"views": 0, "likes": 0, "comments": 0, "shares": 0}
-        contadas = {"views": 0, "likes": 0, "comments": 0, "shares": 0}
-
-        def acumula(resp_ins, nomes):
-            for item in resp_ins.get("data", []):
-                nome = item.get("name")
-                if nome not in nomes:
-                    continue
-                val = (item.get("total_value") or {}).get("value")
-                if val is None:
-                    vals = item.get("values") or []
-                    val = vals[0].get("value") if vals else None
-                if val is not None:
-                    somas[nome] += int(val)
-                    contadas[nome] += 1
-
-        proxima = f"/{ig_id}/media"
-        params = {"fields": "id", "limit": "100"}
-        while proxima:
-            if proxima.startswith("http"):
-                # Link de paginação da Meta já vem completo (com a chave).
-                req = urllib.request.Request(proxima, headers=HEADERS)
-                with urllib.request.urlopen(req, timeout=30) as resp:
-                    pagina_midias = json.loads(resp.read().decode("utf-8", "ignore"))
-            else:
-                pagina_midias = api(proxima, params)
-            for midia in pagina_midias.get("data", []):
-                mid = midia.get("id")
-                if not mid:
-                    continue
-                try:
-                    acumula(api(f"/{mid}/insights", {"metric": "views"}), {"views"})
-                except Exception:
-                    pass
-                try:
-                    acumula(api(f"/{mid}/insights",
-                                {"metric": "likes,comments,shares"}),
-                            {"likes", "comments", "shares"})
-                except Exception:
-                    try:
-                        acumula(api(f"/{mid}/insights",
-                                    {"metric": "likes,comments"}),
-                                {"likes", "comments"})
-                    except Exception:
-                        pass
-            proxima = (pagina_midias.get("paging") or {}).get("next")
-        if contadas["views"]:
-            data["instagram"]["visualizacoes_totais"] = somas["views"]
-        if contadas["likes"]:
-            data["instagram"]["curtidas_totais"] = somas["likes"]
-        if contadas["comments"]:
-            data["instagram"]["comentarios_totais"] = somas["comments"]
-        if contadas["shares"]:
-            data["instagram"]["compartilhamentos_totais"] = somas["shares"]
-    except Exception:
-        pass
-
 
 def update_youtube_oficial(data):
     """Números oficiais do YouTube via API do Google, usando a chave
@@ -247,17 +143,22 @@ def update_youtube_oficial(data):
     key = os.environ.get("YT_API_KEY", "").strip()
     if not key:
         raise RuntimeError("sem chave oficial configurada")
-    qs = urllib.parse.urlencode({
-        "part": "statistics", "forHandle": "@ascensao.studios", "key": key,
+
+    def api(endpoint, params):
+        qs = urllib.parse.urlencode({**params, "key": key})
+        req = urllib.request.Request(
+            f"https://www.googleapis.com/youtube/v3/{endpoint}?{qs}", headers=HEADERS)
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
+
+    payload = api("channels", {
+        "part": "statistics,contentDetails", "forHandle": "@ascensao.studios",
     })
-    req = urllib.request.Request(
-        f"https://www.googleapis.com/youtube/v3/channels?{qs}", headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        payload = json.loads(resp.read().decode("utf-8", "ignore"))
     items = payload.get("items") or []
     if not items:
         raise RuntimeError("canal não encontrado pela API")
-    stats = items[0].get("statistics", {})
+    canal = items[0]
+    stats = canal.get("statistics", {})
     if stats.get("subscriberCount") is not None:
         data["youtube"]["inscritos"] = int(stats["subscriberCount"])
     if stats.get("videoCount") is not None:
@@ -265,53 +166,40 @@ def update_youtube_oficial(data):
     if stats.get("viewCount") is not None:
         data["youtube"]["visualizacoes"] = int(stats["viewCount"])
 
-    # Curtidas e comentários totais: soma as estatísticas de cada vídeo.
-    try:
-        canal_id = items[0].get("id")
-        qs = urllib.parse.urlencode({
-            "part": "contentDetails", "id": canal_id, "key": key})
-        req = urllib.request.Request(
-            f"https://www.googleapis.com/youtube/v3/channels?{qs}", headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            detalhes = json.loads(resp.read().decode("utf-8", "ignore"))
-        uploads = (detalhes["items"][0]["contentDetails"]
-                   ["relatedPlaylists"]["uploads"])
-        qs = urllib.parse.urlencode({
-            "part": "contentDetails", "playlistId": uploads,
-            "maxResults": "50", "key": key})
-        req = urllib.request.Request(
-            f"https://www.googleapis.com/youtube/v3/playlistItems?{qs}",
-            headers=HEADERS)
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            lista = json.loads(resp.read().decode("utf-8", "ignore"))
-        ids = [it["contentDetails"]["videoId"]
-               for it in lista.get("items", [])]
-        if ids:
-            qs = urllib.parse.urlencode({
-                "part": "statistics", "id": ",".join(ids), "key": key})
-            req = urllib.request.Request(
-                f"https://www.googleapis.com/youtube/v3/videos?{qs}",
-                headers=HEADERS)
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                vids = json.loads(resp.read().decode("utf-8", "ignore"))
-            curt = 0
-            com = 0
-            tem_curt = False
-            tem_com = False
-            for v in vids.get("items", []):
-                st = v.get("statistics", {})
-                if st.get("likeCount") is not None:
-                    curt += int(st["likeCount"])
-                    tem_curt = True
-                if st.get("commentCount") is not None:
-                    com += int(st["commentCount"])
-                    tem_com = True
-            if tem_curt:
-                data["youtube"]["curtidas"] = curt
-            if tem_com:
-                data["youtube"]["comentarios"] = com
-    except Exception:
-        pass
+    # Comentários: a API do canal não traz o total; somamos o
+    # commentCount oficial de cada vídeo da playlist de envios.
+    uploads = (((canal.get("contentDetails") or {}).get("relatedPlaylists") or {})
+               .get("uploads"))
+    if not uploads:
+        raise RuntimeError("playlist de vídeos não encontrada pela API")
+    video_ids, page_token = [], None
+    while True:
+        params = {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}
+        if page_token:
+            params["pageToken"] = page_token
+        pagina = api("playlistItems", params)
+        for item in pagina.get("items") or []:
+            vid = (item.get("contentDetails") or {}).get("videoId")
+            if vid:
+                video_ids.append(vid)
+        page_token = pagina.get("nextPageToken")
+        if not page_token:
+            break
+
+    total_comentarios, videos_lidos = 0, 0
+    for i in range(0, len(video_ids), 50):
+        lote = api("videos", {
+            "part": "statistics", "id": ",".join(video_ids[i:i + 50]),
+        })
+        for video in lote.get("items") or []:
+            contagem = (video.get("statistics") or {}).get("commentCount")
+            if contagem is not None:  # ausente = comentários desativados
+                total_comentarios += int(contagem)
+                videos_lidos += 1
+    if video_ids and not videos_lidos:
+        raise RuntimeError("API não retornou comentários dos vídeos")
+    data["youtube"]["comentarios"] = total_comentarios
+    data["youtube"]["comentarios_status"] = "oficial via API do YouTube"
 
 
 def update_facebook_oficial(data):
@@ -344,75 +232,6 @@ def update_facebook_oficial(data):
     if pagina.get("name"):
         data["facebook"]["usuario"] = pagina["name"]
 
-    # Totais dos vídeos da Página: soma views, curtidas e comentários
-    # de todos os vídeos, um a um.
-    page_token = pagina.get("access_token") or token
-    try:
-        total_views = 0
-        total_curt = 0
-        total_com = 0
-        contados = 0
-        tem_curt = False
-        tem_com = False
-        vids = api(f"/{pagina['id']}/videos",
-                   {"fields": "id", "limit": "100"}, tok=page_token)
-        # "Vídeos" do cartão = publicações de vídeo já publicadas.
-        # A lista de vídeos da API também conta itens que não aparecem
-        # no feed (rascunho, vídeo de capa etc.), por isso a contagem
-        # oficial é pelas publicações da Página.
-        try:
-            posts = api(f"/{pagina['id']}/published_posts",
-                        {"fields": "attachments{media_type}", "limit": "100"},
-                        tok=page_token)
-            n_videos = 0
-            for post in posts.get("data", []):
-                for att in (post.get("attachments") or {}).get("data", []):
-                    if att.get("media_type") == "video":
-                        n_videos += 1
-                        break
-            data["facebook"]["videos"] = n_videos
-        except Exception:
-            data["facebook"]["videos"] = len(vids.get("data", []))
-        for v in vids.get("data", []):
-            vid = v.get("id")
-            if not vid:
-                continue
-            try:
-                ins = api(f"/{vid}/insights",
-                          {"metric": "total_video_views"}, tok=page_token)
-                for item in ins.get("data", []):
-                    if item.get("name") != "total_video_views":
-                        continue
-                    vals = item.get("values") or []
-                    if vals and vals[0].get("value") is not None:
-                        total_views += int(vals[0]["value"])
-                        contados += 1
-            except Exception:
-                pass
-            try:
-                det = api(f"/{vid}", {
-                    "fields": "likes.summary(true).limit(0),"
-                              "comments.summary(true).limit(0)"},
-                    tok=page_token)
-                lk = ((det.get("likes") or {}).get("summary") or {}).get("total_count")
-                if lk is not None:
-                    total_curt += int(lk)
-                    tem_curt = True
-                cm = ((det.get("comments") or {}).get("summary") or {}).get("total_count")
-                if cm is not None:
-                    total_com += int(cm)
-                    tem_com = True
-            except Exception:
-                pass
-        if contados:
-            data["facebook"]["visualizacoes"] = total_views
-        if tem_curt:
-            data["facebook"]["curtidas"] = total_curt
-        if tem_com:
-            data["facebook"]["comentarios"] = total_com
-    except Exception:
-        pass
-
 
 def main():
     data = json.loads(DATA.read_text(encoding="utf-8"))
@@ -424,49 +243,6 @@ def main():
         except Exception as exc:  # mantém último número conhecido
             print(f"{name}: não foi possível ler agora ({exc}); mantendo número anterior")
 
-    # Visualizações totais somando as 4 redes (só entra na soma a rede
-    # que conseguiu entregar o número; as outras mantêm o valor anterior).
-    partes = [data["instagram"].get("visualizacoes_totais"),
-              data["tiktok"].get("visualizacoes"),
-              data["youtube"].get("visualizacoes"),
-              data["facebook"].get("visualizacoes")]
-    partes = [p for p in partes if isinstance(p, int)]
-    if partes:
-        data["visualizacoes_totais"] = sum(partes)
-
-    # Seguidores somados das 4 redes.
-    segs = [data["instagram"].get("seguidores"),
-            data["tiktok"].get("seguidores"),
-            data["youtube"].get("inscritos"),
-            data["facebook"].get("seguidores")]
-    segs = [s for s in segs if isinstance(s, int)]
-    if segs:
-        data["seguidores_totais"] = sum(segs)
-
-    # Curtidas, comentários e compartilhamentos somados das 4 redes
-    # (entra na soma a rede que entrega aquele número).
-    def soma_total(*vals):
-        vs = [v for v in vals if isinstance(v, int)]
-        return sum(vs) if vs else None
-
-    curtidas = soma_total(data["instagram"].get("curtidas_totais"),
-                          data["tiktok"].get("curtidas"),
-                          data["youtube"].get("curtidas"),
-                          data["facebook"].get("curtidas"))
-    if curtidas is not None:
-        data["curtidas_totais"] = curtidas
-    comentarios = soma_total(data["instagram"].get("comentarios_totais"),
-                             data["tiktok"].get("comentarios"),
-                             data["youtube"].get("comentarios"),
-                             data["facebook"].get("comentarios"))
-    if comentarios is not None:
-        data["comentarios_totais"] = comentarios
-    compartilhamentos = soma_total(
-        data["instagram"].get("compartilhamentos_totais"),
-        data["tiktok"].get("compartilhamentos"))
-    if compartilhamentos is not None:
-        data["compartilhamentos_totais"] = compartilhamentos
-
     today = date.today().isoformat()
     data["atualizado_em"] = today
     entry = {
@@ -474,11 +250,6 @@ def main():
         "instagram_seguidores": data["instagram"].get("seguidores"),
         "youtube_inscritos": data["youtube"].get("inscritos"),
         "tiktok_seguidores": data["tiktok"].get("seguidores"),
-        "visualizacoes_totais": data.get("visualizacoes_totais"),
-        "seguidores_totais": data.get("seguidores_totais"),
-        "curtidas_totais": data.get("curtidas_totais"),
-        "comentarios_totais": data.get("comentarios_totais"),
-        "compartilhamentos_totais": data.get("compartilhamentos_totais"),
     }
     hist = [h for h in data.get("historico", []) if h.get("data") != today]
     hist.append(entry)
