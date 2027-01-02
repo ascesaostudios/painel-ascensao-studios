@@ -1,4 +1,4 @@
-// Ponto de entrada: navegação entre as duas operações + carregamento dos dados.
+// Ponto de entrada: navegação + carregamento dos dados.
 import {$, formatarAtualizado} from "./utils.js";
 import {carregarDados} from "./dados.js";
 import {renderViews} from "./views.js";
@@ -7,9 +7,8 @@ import {iniciarCronometro} from "./cronometro.js";
 
 let D = null, periodo = 30;
 const titulos = {
-  home: ["Visão geral", "As duas operações, separadas."],
-  studios: ["🎬 Ascensão Studios", "Conteúdo, redes sociais e desempenho."],
-  digitall: ["🛒 Ascensão Digitall", "Vendas, anúncios e produtos digitais."]
+  home: ["Visão geral", "Redes sociais da Ascensão Studios."],
+  studios: ["🎬 Ascensão Studios", "Conteúdo, redes sociais e desempenho."]
 };
 function mostrar(v) {
   document.querySelectorAll(".view").forEach(e => e.classList.toggle("ativa", e.id === "view-" + v));

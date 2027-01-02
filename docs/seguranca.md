@@ -1,9 +1,8 @@
 # Segurança — relatório
 
 - **Repositório público**: tudo aqui é visível para quem tiver o link.
-  Por isso: valores do Ads só com leitura real do robô (“—” sem leitura),
-  sem faturamento/lucro/reembolso exibidos, sem dados
-  pessoais além dos perfis públicos das marcas.
+  Por isso: sem dados comerciais nem pessoais além dos perfis públicos
+  da marca.
 - **Segredos**: tokens só nos Secrets do GitHub (`IG_ACCESS_TOKEN`,
   `YT_API_KEY`, `FB_ACCESS_TOKEN`), injetados no robô via `env`.
   A suíte de testes varre o código atrás de padrões de chave/token.

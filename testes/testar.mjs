@@ -20,7 +20,7 @@ t("html sem <style> embutido", !html.includes("<style>"));
 t("html sem script embutido", !/<script>(?!<\/)/.test(html.replace(/<script type="module"[^>]*><\/script>/, "")));
 t("html liga css modular", html.includes("assets/css/painel.css"));
 t("html liga app modular", html.includes("assets/js/app.js"));
-t("sidebar duas operações", html.includes("Ascensão Studios") && html.includes("Ascensão Digitall"));
+t("sidebar só Studios", html.includes("Ascensão Studios") && !html.includes("Digitall"));
 t("aviso sem login honesto", html.includes("sem login"));
 t("noindex", html.includes("noindex"));
 t("logo na sidebar", html.includes('src="assets/img/logo-ascensao.jpg"'));
@@ -38,34 +38,18 @@ catch { falhas.push("sintaxe Python atualizar.py"); }
 
 // data.json: esquema e honestidade (null = aguardando, nunca inventado)
 const D = JSON.parse(ler("data.json"));
-for (const k of ["instagram","tiktok","youtube","facebook","historico","vendas"])
+for (const k of ["instagram","tiktok","youtube","facebook","historico"])
   t("data.json tem " + k, k in D);
 t("historico é lista", Array.isArray(D.historico));
-t("vendas separadas da audiência", !("vendas" in (D.instagram || {})));
-const kw = D.vendas?.kiwify || {};
-t("kiwify sem valor inventado", kw.vendas === null || typeof kw.vendas === "number");
+t("data.json sem vendas", !("vendas" in D));
 
-// Views: duas áreas, cards Ads só com valor real, sem autenticação falsa
+// Views: só Studios, sem aba comercial
 const views = ler("assets/js/views.js");
 t("view studios", views.includes('id="view-studios"'));
-t("view digitall", views.includes('id="view-digitall"'));
-// Render real: os 4 cards Ads sempre aparecem; sem leitura, valor "—" e
-// nenhum R$ inventado. Com leitura real, os 4 valores aparecem.
+t("sem view digitall", !views.includes("view-digitall") && !views.toLowerCase().includes("kiwify"));
 const {renderViews} = await import(path.join(raiz, "assets/js/views.js"));
-const semAds = renderViews(structuredClone(D), 30);
-for (const rotulo of ["Google Ads — cliques","Google Ads — impressões","Google Ads — saldo investido","Google Ads — saldo gasto"])
-  t("card Ads " + rotulo, semAds.includes(rotulo));
-t("Ads sem leitura sem valor inventado", !semAds.includes("R$ 40,00") && semAds.includes("aguardando leitura do saldo investido"));
-const DcomAds = structuredClone(D);
-Object.assign(DcomAds.vendas.google_ads, {cliques: 7, impressoes: 123, investido: 40, saldo_gasto: 5, gasto: 5, saldo: 35, periodo: "últimos 30 dias", status: "oficial via Google Ads API"});
-const comAds = renderViews(DcomAds, 30);
-t("Ads cliques/impressões reais", comAds.includes('<div class="big">7</div>') && comAds.includes('<div class="big">123</div>'));
-t("Ads saldo investido/gasto reais", comAds.includes("R$ 40,00") && comAds.includes("R$ 5,00"));
-t("Ads saldo restante real", comAds.includes("saldo restante R$ 35,00"));
-const DadsTexto = structuredClone(D);
-Object.assign(DadsTexto.vendas.google_ads, {cliques: "7", impressoes: "123", investido: "40", saldo_gasto: "5", gasto: "5", saldo: "35"});
-const adsTexto = renderViews(DadsTexto, 30);
-t("Ads texto não vira valor", !adsTexto.includes("R$ 40,00") && !adsTexto.includes("R$ 5,00") && !adsTexto.includes("saldo restante"));
+const render = renderViews(structuredClone(D), 30);
+t("render sem digitall/ads", !render.includes("Digitall") && !render.includes("Google Ads") && !render.includes("Kiwify"));
 t("aguardando conexão presente", views.includes("aguardando"));
 const tudo = ["index.html","assets/js/app.js","assets/js/views.js","assets/js/dados.js","assets/js/cronometro.js"].map(ler).join("\n");
 t("sem tela de login falsa", !/type="password"|faça login/i.test(tudo));
@@ -135,6 +119,7 @@ varrer(raiz);
 const wf = ler(".github/workflows/atualizar.yml");
 t("workflow cron */10", wf.includes('cron: "*/10 * * * *"'));
 t("workflow segredos via secrets", wf.includes("secrets.IG_ACCESS_TOKEN") && wf.includes("secrets.YT_API_KEY") && wf.includes("secrets.FB_ACCESS_TOKEN"));
+t("workflow sem segredos comerciais", !/KIWIFY|GOOGLE_ADS|GA4_|GOOGLE_CLIENT|GOOGLE_REFRESH/.test(wf));
 
 // Responsivo
 const css = ler("assets/css/painel.css");

@@ -47,6 +47,6 @@ Comece pela Parte 1 e acompanhe a jornada do Rafael, o menino que conserta celul
 
 ## 🛠️ Desenvolvimento
 
-Painel modular (`assets/css`, `assets/js`), duas operações independentes
-(Studios e Digitall), só dados reais. Documentação em `docs/` e testes em
+Painel modular (`assets/css`, `assets/js`) da Ascensão Studios, só dados reais.
+A aba comercial foi removida em 02/01/2027 a pedido do Chefinho. Documentação em `docs/` e testes em
 `testes/testar.mjs` (`node testes/testar.mjs`).

@@ -1,15 +1,14 @@
 # Arquitetura — Painel Ascensão
 
-Duas operações independentes na mesma plataforma estática (GitHub Pages):
-**🎬 Ascensão Studios** (audiência/conteúdo) e **🛒 Ascensão Digitall** (comercial).
-Métricas de uma nunca alimentam a outra.
+Plataforma estática (GitHub Pages) da **🎬 Ascensão Studios**
+(audiência/conteúdo). A aba comercial foi removida em 02/01/2027.
 
 ## Estrutura
 ```
 index.html                  casca (sidebar + topo), sem CSS/JS embutidos
 assets/css/painel.css       identidade azul-marinho/dourado, responsivo
 assets/js/app.js            navegação entre áreas + carregamento
-assets/js/views.js          telas: visão geral, Studios, Digitall
+assets/js/views.js          telas: visão geral, Studios
 assets/js/grafico.js        gráfico de crescimento (canvas, histórico real)
 assets/js/cronometro.js     contagem de 10 min + botão Atualizar agora
 assets/js/dados.js          leitura do data.json (única fonte no frontend)
@@ -31,7 +30,5 @@ APIs oficiais → `scripts/atualizar.py` (Actions, segredos só nos Secrets) →
   sidebar que quem tem o link vê. Nada de senha decorativa.
 - **Sem banco de dados**: histórico diário vive em `data.json > historico`.
   Banco só se o histórico crescer a ponto de pesar; migração futura sem apagar.
-- **Cards do Ads** (cliques, impressões, saldo investido, saldo gasto)
-  sempre visíveis, mas valor só se o robô ler número real
-  (`vendas.google_ads.*`); sem leitura, “—/aguardando”. Faturamento
-  não é exibido (repositório é público).
+- **Sem aba comercial**: removida em 02/01/2027 junto com as conexões
+  de vendas/anúncios/analytics; o robô apaga `vendas` do `data.json`.
