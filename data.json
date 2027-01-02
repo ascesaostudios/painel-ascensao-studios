@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-02T02:18:41-03:00",
+  "atualizado_em": "2027-01-02T02:50:17-03:00",
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
@@ -122,33 +122,5 @@
   "seguidores_totais": 1900,
   "curtidas_totais": 3509,
   "comentarios_totais": 744,
-  "compartilhamentos_totais": 17,
-  "vendas": {
-    "atualizado_em": null,
-    "google_ads": {
-      "gasto": null,
-      "cliques": null,
-      "saldo": null,
-      "status": "aguardando conexão/leitura",
-      "impressoes": null,
-      "investido": null,
-      "saldo_gasto": null
-    },
-    "kiwify": {
-      "vendas": null,
-      "status": "aguardando conexão/leitura"
-    },
-    "site": {
-      "visitas": null,
-      "produtos_clicados": null,
-      "status": "aguardando Analytics"
-    },
-    "instagram_digitall": {
-      "usuario": "@ascensao.digitall",
-      "url": "https://instagram.com/ascensao.digitall",
-      "seguidores": null,
-      "publicacoes": null,
-      "status": "aguardando leitura"
-    }
-  }
+  "compartilhamentos_totais": 17
 }
