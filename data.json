@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-02T00:04:07-03:00",
+  "atualizado_em": "2027-01-02T00:21:13-03:00",
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
@@ -63,7 +63,16 @@
       "data": "2027-01-02",
       "instagram_seguidores": 1891,
       "youtube_inscritos": 1,
-      "tiktok_seguidores": 2
+      "tiktok_seguidores": 2,
+      "facebook_seguidores": 6,
+      "instagram_views_30d": 25936,
+      "instagram_interacoes_30d": 4627,
+      "youtube_visualizacoes": 41,
+      "facebook_visualizacoes": null,
+      "facebook_reacoes": null,
+      "facebook_comentarios": 2,
+      "youtube_comentarios": 3,
+      "tiktok_curtidas": 4
     }
   ],
   "instagram": {
