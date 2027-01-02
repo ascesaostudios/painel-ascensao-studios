@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-02",
+  "atualizado_em": "2027-01-01T23:41:32-03:00",
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
@@ -54,21 +54,16 @@
       "compartilhamentos_totais": 17
     },
     {
-      "data": "2027-01-01",
-      "instagram_seguidores": 1891,
-      "youtube_inscritos": 1,
-      "tiktok_seguidores": 2,
-      "visualizacoes_totais": 23893,
-      "seguidores_totais": 1900,
-      "curtidas_totais": 3509,
-      "comentarios_totais": 744,
-      "compartilhamentos_totais": 17
-    },
-    {
       "data": "2027-01-02",
       "instagram_seguidores": 1891,
       "youtube_inscritos": 1,
       "tiktok_seguidores": 0
+    },
+    {
+      "data": "2027-01-01",
+      "instagram_seguidores": 1891,
+      "youtube_inscritos": 1,
+      "tiktok_seguidores": 2
     }
   ],
   "instagram": {
@@ -95,7 +90,7 @@
   },
   "tiktok": {
     "curtidas": 4,
-    "seguidores": 0,
+    "seguidores": 2,
     "url": "https://tiktok.com/@ascensao.studios",
     "usuario": "@ascensao.studios",
     "videos": 2
