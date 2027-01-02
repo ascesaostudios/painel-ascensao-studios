@@ -37,8 +37,12 @@ HEADERS = {
 
 def fetch(url):
     req = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read().decode("utf-8", "ignore")
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return resp.read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as e:
+        corpo = e.read().decode("utf-8", "ignore")[:600]
+        raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
 
 
 def parse_count(text):
