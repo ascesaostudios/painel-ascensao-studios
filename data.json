@@ -1,5 +1,5 @@
 {
-  "atualizado_em": "2027-01-02T00:30:53-03:00",
+  "atualizado_em": "2027-01-02T00:32:35-03:00",
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
@@ -129,8 +129,6 @@
     },
     "kiwify": {
       "vendas": null,
-      "valor": null,
-      "reembolsos": null,
       "status": "aguardando conexão/leitura"
     },
     "site": {
