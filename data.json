@@ -1,12 +1,16 @@
 {
-  "atualizado_em": "2027-01-02T00:35:27-03:00",
+  "atualizado_em": "2027-01-02T00:44:40-03:00",
   "facebook": {
     "seguidores": 6,
     "url": "https://www.facebook.com/share/1EsaWCxYW9/",
     "usuario": "Ascensão Studios",
     "videos": 2,
     "curtidas": 27,
-    "comentarios": 2
+    "comentarios": 2,
+    "publicacoes": 3,
+    "reacoes": 29,
+    "visualizacoes": null,
+    "metricas_status": "reações/comentários oficiais; visualizações aguardando leitura"
   },
   "historico": [
     {
@@ -69,7 +73,7 @@
       "instagram_interacoes_30d": 4627,
       "youtube_visualizacoes": 41,
       "facebook_visualizacoes": null,
-      "facebook_reacoes": null,
+      "facebook_reacoes": 29,
       "facebook_comentarios": 2,
       "youtube_comentarios": 3,
       "tiktok_curtidas": 4
