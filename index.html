@@ -61,6 +61,7 @@
   canvas { width: 100%; height: 150px; }
   footer { text-align: center; color: #8d97c4; font-size: .87rem; margin-top: 30px; line-height: 1.6; }
   footer a { color: #b9c2e8; }
+.abas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:26px}.aba{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#dbe2ff;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer}.aba[aria-selected=true]{background:#f5b942;color:#131a38;border-color:#f5b942}.aba:focus-visible{outline:3px solid #fff;outline-offset:3px}.painel-aba[hidden]{display:none}.pendente{color:#ffd97a!important}
 </style>
 </head>
 <body>
@@ -78,7 +79,13 @@
     </div>
   </header>
 
-  <div class="grid" id="cartoes"></div>
+  <nav class="abas" role="tablist" aria-label="Perfis do painel">
+<button class="aba" id="aba-videos" role="tab" aria-selected="true" aria-controls="painel-videos">🎬 Ascensão Studios</button>
+<button class="aba" id="aba-vendas" role="tab" aria-selected="false" aria-controls="painel-vendas" tabindex="-1">🛒 Ascensão Digitall</button>
+</nav>
+<main>
+<section class="painel-aba" id="painel-videos" role="tabpanel" aria-labelledby="aba-videos">
+<div class="grid" id="cartoes"></div>
 
   <section class="secao" id="insta30" hidden>
     <h2>📸 Instagram nos últimos 30 dias</h2>
@@ -93,6 +100,12 @@
     <canvas id="grafico" width="840" height="300"></canvas>
   </section>
 
+</section>
+<section class="painel-aba" id="painel-vendas" role="tabpanel" aria-labelledby="aba-vendas" hidden>
+<div class="grid" id="cartoes-vendas"></div>
+<section class="secao"><h2>🛒 Ascensão Digitall</h2><p class="nota">Dados de vendas aparecem aqui quando cada fonte estiver conectada. Sem número inventado: campo vazio fica como “aguardando”.</p><div class="metricas" id="metricas-vendas"></div></section>
+</section>
+</main>
   <footer>
     Painel hospedado no GitHub da Ascensão Studios, atualizado pelo robô de hora em hora.<br>
     <a href="https://linktr.ee/ascensao.studios" target="_blank" rel="noopener">Todas as nossas redes</a>
@@ -104,7 +117,7 @@ const fmt = n => n == null ? null : Number(n).toLocaleString("pt-BR");
 
 function cartao(rede, icone, cor, usuario, url, numero, rotulo, linhas) {
   const linhasHtml = linhas.map(([r, v]) =>
-    `<div class="linha"><span>${r}</span><b>${v == null ? "—" : fmt(v)}</b></div>`).join("");
+    `<div class="linha"><span>${r}</span><b>${v == null ? "aguardando" : (typeof v==="string"?v:fmt(v))}</b></div>`).join("");
   return `<article class="card" style="--cor:${cor}">
     <div class="topo"><div class="icone">${icone}</div>
       <div><div class="rede">${rede}</div>
@@ -138,6 +151,14 @@ fetch("data.json?v=" + Date.now())
              d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores", []),
     ].join("");
 
+    const v=d.vendas||{}, ads=v.google_ads||{}, kw=v.kiwify||{}, site=v.site||{}, igd=v.instagram_digitall||{};
+    const moeda=n=>n==null?null:Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    document.getElementById("cartoes-vendas").innerHTML=[
+      cartao("Google Ads","G","#4285f4","Ebooks Práticos Digitais","https://ads.google.com/",ads.cliques,"cliques",[["Gasto",moeda(ads.gasto)],["Saldo",moeda(ads.saldo)],["Estado",ads.status||"aguardando"]]),
+      cartao("Kiwify","K","#00a86b","Ascensão Digitall","https://kiwify.com.br/",kw.vendas,"vendas",[["Valor",moeda(kw.valor)],["Reembolsos",kw.reembolsos],["Estado",kw.status||"aguardando"]]),
+      cartao("Site Digitall","↗","#c8a45d","ascensao-digitall","https://ascesaostudios.github.io/ascensao-digitall/",site.visitas,"visitas",[["Produtos clicados",site.produtos_clicados],["Estado",site.status||"aguardando"]]),
+      cartao("Instagram Digitall","◎","linear-gradient(45deg,#f09433,#dc2743,#bc1888)",igd.usuario||"@ascensao.digitall",igd.url||"https://instagram.com/ascensao.digitall",igd.seguidores,"seguidores",[["Publicações",igd.publicacoes],["Estado",igd.status||"aguardando"]])
+    ].join("");
     const m = d.instagram.ultimos_30_dias;
     if (m) {
       document.getElementById("insta30").hidden = false;
@@ -203,6 +224,11 @@ fetch("data.json?v=" + Date.now())
   tick();
   setInterval(tick, 1000);
 })();
+</script>
+<script>
+(function(){const abas=[...document.querySelectorAll('.aba')];function abrir(id){abas.forEach(a=>{const on=a.id===id;a.setAttribute('aria-selected',on);a.tabIndex=on?0:-1;document.getElementById(a.getAttribute('aria-controls')).hidden=!on});location.hash=id==='aba-vendas'?'vendas':'videos'}
+abas.forEach((a,i)=>{a.onclick=()=>abrir(a.id);a.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=abas[(i+(e.key==='ArrowRight'?1:abas.length-1))%abas.length];n.focus();abrir(n.id)}}});
+if(location.hash==='#vendas')abrir('aba-vendas');})();
 </script>
 </body>
 </html>
