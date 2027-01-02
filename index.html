@@ -71,9 +71,10 @@
     <h1>Ascensão <span>Studios</span></h1>
     <p class="sub">Histórias de superação que prendem do começo ao fim</p>
     <div class="selos">
-      <span class="selo">🤖 Atualiza sozinho <b>de hora em hora</b></span>
+      <span class="selo">🤖 Atualiza sozinho <b>a cada 10 minutos</b></span>
       <span class="selo" id="atualizado">Carregando números…</span>
-      <span class="selo">⏳ Próxima atualização em <b id="contagem">--:--</b></span>
+      <span class="selo">⏳ Próxima atualização em <b id="contagem">10:00</b></span>
+      <button class="selo" id="atualizar-agora" type="button" style="cursor:pointer;font:inherit">🔄 Atualizar agora</button>
       <span class="selo">📺 Nova parte toda semana</span>
       <span class="selo">👀 Visitas ao site <img src="https://hits.sh/ascesaostudios.github.io/visitas-v2.svg?style=flat-square&label=total&color=d4af37&labelColor=1c1c1c" alt="contador de visitas" style="vertical-align:-4px;height:20px"></span>
     </div>
@@ -107,7 +108,7 @@
 </section>
 </main>
   <footer>
-    Painel hospedado no GitHub da Ascensão Studios, atualizado pelo robô de hora em hora.<br>
+    Painel hospedado no GitHub da Ascensão Studios, atualizado pelo robô a cada 10 minutos.<br>
     <a href="https://linktr.ee/ascensao.studios" target="_blank" rel="noopener">Todas as nossas redes</a>
   </footer>
 </div>
@@ -133,9 +134,18 @@ function cartao(rede, icone, cor, usuario, url, numero, rotulo, linhas) {
 fetch("data.json?v=" + Date.now())
   .then(r => r.json())
   .then(d => {
-    const data = new Date(d.atualizado_em + "T12:00:00");
+    const bruto = String(d.atualizado_em || "");
+    const temHora = bruto.includes("T");
+    const data = new Date(temHora ? bruto : bruto + "T12:00:00-03:00");
+    const formato = temHora
+      ? { day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+          timeZone: "America/Sao_Paulo" }
+      : { day: "2-digit", month: "2-digit", year: "numeric",
+          timeZone: "America/Sao_Paulo" };
     document.getElementById("atualizado").innerHTML =
-      "🕐 Última atualização: <b>" + data.toLocaleDateString("pt-BR") + "</b>";
+      "🕐 Última atualização: <b>" +
+      data.toLocaleString("pt-BR", formato).replace(",", " às") + "</b>";
 
     document.getElementById("cartoes").innerHTML = [
       cartao("Instagram", "◎", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
@@ -211,16 +221,60 @@ fetch("data.json?v=" + Date.now())
 
 <script>
 (function () {
+  const DURACAO_MS = 10 * 60 * 1000; // cronômetro de 10 minutos
+  const CHAVE = "painel-proxima-atualizacao";
   const el = document.getElementById("contagem");
+  const botao = document.getElementById("atualizar-agora");
+
+  // Próximo marco de 10 minutos (ex.: 23:30, 23:40, 23:50), igual ao robô.
+  function proximoMarco(agoraMs) {
+    const d = new Date(agoraMs);
+    d.setSeconds(0, 0);
+    d.setMinutes(Math.floor(d.getMinutes() / 10) * 10 + 10);
+    return d.getTime();
+  }
+
+  // Se clicou em "Atualizar agora", a contagem reiniciada fica guardada
+  // e continua valendo mesmo se a página recarregar.
+  let alvo = 0;
+  try { alvo = Number(localStorage.getItem(CHAVE)) || 0; } catch (e) { alvo = 0; }
+  if (!alvo || alvo <= Date.now() || alvo > Date.now() + DURACAO_MS) {
+    alvo = proximoMarco(Date.now());
+  }
+
   function tick() {
-    const agora = new Date();
-    const proxima = new Date(agora);
-    proxima.setMinutes(60, 0, 0);
-    let resto = Math.max(0, Math.floor((proxima - agora) / 1000));
+    let resto = Math.ceil((alvo - Date.now()) / 1000);
+    if (resto <= 0) {
+      alvo = proximoMarco(Date.now());
+      try { localStorage.removeItem(CHAVE); } catch (e) {}
+      resto = Math.ceil((alvo - Date.now()) / 1000);
+    }
     const min = String(Math.floor(resto / 60)).padStart(2, "0");
     const seg = String(resto % 60).padStart(2, "0");
     el.textContent = min + ":" + seg;
   }
+
+  if (botao) {
+    botao.addEventListener("click", function () {
+      // Reinicia a contagem do início: volta para 10:00.
+      alvo = Date.now() + DURACAO_MS;
+      try { localStorage.setItem(CHAVE, String(alvo)); } catch (e) {}
+      tick();
+      botao.disabled = true;
+      botao.textContent = "⏳ Atualizando…";
+      // Dispara o robô pelo Worker (a chave fica guardada lá, nunca aqui).
+      fetch("https://painel-ascensao.mayconbari1.workers.dev/", {
+        method: "POST",
+        mode: "no-cors"
+      }).catch(function () {}).finally(function () {
+        setTimeout(function () {
+          botao.disabled = false;
+          botao.textContent = "🔄 Atualizar agora";
+        }, 3000);
+      });
+    });
+  }
+
   tick();
   setInterval(tick, 1000);
 })();

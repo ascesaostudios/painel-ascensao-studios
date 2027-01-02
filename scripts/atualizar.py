@@ -10,8 +10,21 @@ import re
 import time
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+FUSO_BRASIL = ZoneInfo("America/Sao_Paulo")
+
+
+def agora_brasil(instante=None):
+    """Instante atual no fuso de São Paulo (o GitHub Actions roda em UTC)."""
+    if instante is None:
+        instante = datetime.now(timezone.utc)
+    elif instante.tzinfo is None:
+        instante = instante.replace(tzinfo=timezone.utc)
+    return instante.astimezone(FUSO_BRASIL)
+
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data.json"
@@ -119,8 +132,7 @@ def update_instagram_oficial(data):
         if total is not None:
             valores[item.get("name")] = total
     if valores:
-        from datetime import date, timedelta
-        fim = date.today()
+        fim = agora_brasil().date()
         ini = fim - timedelta(days=30)
         antigo = data["instagram"].get("ultimos_30_dias", {})
         data["instagram"]["ultimos_30_dias"] = {
@@ -243,8 +255,11 @@ def main():
         except Exception as exc:  # mantém último número conhecido
             print(f"{name}: não foi possível ler agora ({exc}); mantendo número anterior")
 
-    today = date.today().isoformat()
-    data["atualizado_em"] = today
+    agora = agora_brasil()
+    today = agora.date().isoformat()
+    # Data e hora completas, com o fuso de São Paulo explícito (-03:00),
+    # para o painel nunca mostrar o dia seguinte por causa do UTC.
+    data["atualizado_em"] = agora.isoformat(timespec="seconds")
     entry = {
         "data": today,
         "instagram_seguidores": data["instagram"].get("seguidores"),
