@@ -37,12 +37,8 @@ HEADERS = {
 
 def fetch(url):
     req = urllib.request.Request(url, headers=HEADERS)
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.read().decode("utf-8", "ignore")
-    except urllib.error.HTTPError as e:
-        corpo = e.read().decode("utf-8", "ignore")[:600]
-        raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode("utf-8", "ignore")
 
 
 def parse_count(text):
@@ -114,12 +110,8 @@ def update_instagram_oficial(data):
     def api(path, params):
         qs = urllib.parse.urlencode({**params, "access_token": token})
         req = urllib.request.Request(f"{base}{path}?{qs}", headers=HEADERS)
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return json.loads(resp.read().decode("utf-8", "ignore"))
-        except urllib.error.HTTPError as e:
-            corpo=e.read().decode("utf-8","ignore")[:600]
-            raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
 
     me = api("/me", {"fields": "user_id,username,followers_count,media_count"})
     if me.get("followers_count") is not None:
@@ -168,12 +160,8 @@ def update_youtube_oficial(data):
         qs = urllib.parse.urlencode({**params, "key": key})
         req = urllib.request.Request(
             f"https://www.googleapis.com/youtube/v3/{endpoint}?{qs}", headers=HEADERS)
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return json.loads(resp.read().decode("utf-8", "ignore"))
-        except urllib.error.HTTPError as e:
-            corpo=e.read().decode("utf-8","ignore")[:600]
-            raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
 
     payload = api("channels", {
         "part": "statistics,contentDetails", "forHandle": "@ascensao.studios",
@@ -237,12 +225,8 @@ def update_facebook_oficial(data):
         qs = urllib.parse.urlencode({**params, "access_token": tok})
         req = urllib.request.Request(
             f"https://graph.facebook.com/v26.0{path}?{qs}", headers=HEADERS)
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                return json.loads(resp.read().decode("utf-8", "ignore"))
-        except urllib.error.HTTPError as e:
-            corpo=e.read().decode("utf-8","ignore")[:600]
-            raise RuntimeError(f"HTTP {e.code}: {corpo}") from None
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return json.loads(resp.read().decode("utf-8", "ignore"))
 
     contas = api("/me/accounts", {"fields": "id,name,access_token,followers_count,fan_count"})
     paginas = contas.get("data") or []
@@ -275,20 +259,7 @@ def update_facebook_oficial(data):
         "limit": 100,
     }
     while caminho:
-        try:
-            lote = api(caminho, params, tok=page_token)
-        except Exception as e:
-            if 'insights' not in str(params.get('fields','')):
-                raise
-            print('facebook visualizações indisponíveis, relendo sem insights:', e)
-            params=dict(params)
-            params['fields']=params['fields'].replace(',insights.metric(post_media_view){values}','')
-            try:
-                lote = api(caminho, params, tok=page_token)
-            except Exception as e2:
-                print('facebook publicações indisponíveis, tentando vídeos:', e2)
-                videos = api(f"{pagina['id']}/videos", {"fields": "id,views,likes.summary(true),comments.summary(true)", "limit": 100}, tok=page_token)
-                lote = {"data": [{"reactions": v.get("likes") or {}, "comments": v.get("comments") or {}, "insights": {"data": [{"values": [{"value": v.get("views")}]}]}} for v in videos.get("data") or []]}
+        lote = api(caminho, params, tok=page_token)
         for post in lote.get("data") or []:
             posts_lidos += 1
             total_reacoes += int(((post.get("reactions") or {}).get("summary") or {}).get("total_count") or 0)

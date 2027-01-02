@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Ascensão Studios</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #f4f6ff;
+         background: radial-gradient(1100px 600px at 50% -10%, #2b3a7a 0%, #131a38 45%, #0a0f24 100%);
+         min-height: 100vh; padding: 36px 16px 56px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header { text-align: center; }
+  .foto { width: 128px; height: 128px; border-radius: 50%; object-fit: cover;
+          border: 3px solid #f5b942; box-shadow: 0 0 0 6px rgba(245,185,66,.15), 0 18px 40px rgba(0,0,0,.5); }
+  h1 { font-size: clamp(1.9rem, 6vw, 2.7rem); letter-spacing: .5px; margin-top: 16px; }
+  h1 span { background: linear-gradient(90deg,#f5b942,#ffd97a,#f5b942);
+            -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: #b9c2e8; margin-top: 6px; font-size: 1.02rem; }
+  .selos { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+  .selo { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14);
+          padding: 6px 14px; border-radius: 999px; font-size: .85rem; color: #dbe2ff; }
+  .selo b { color: #7ee2a8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 30px; }
+  .card { position: relative; overflow: hidden; border-radius: 20px; padding: 22px;
+          background: linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+          border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(8px);
+          box-shadow: 0 16px 36px rgba(0,0,0,.35); transition: transform .18s ease; }
+  .card:hover { transform: translateY(-3px); }
+  .card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--cor); }
+  .topo { display: flex; align-items: center; gap: 10px; }
+  .icone { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+           background: var(--cor); font-weight: 800; font-size: 1.05rem; color: #fff; flex: none; }
+  .rede { font-size: .8rem; text-transform: uppercase; letter-spacing: 1.6px; color: #aeb9e6; }
+  .usuario { font-weight: 700; font-size: 1.05rem; }
+  .usuario a { color: inherit; text-decoration: none; }
+  .usuario a:hover { text-decoration: underline; }
+  .numero { font-size: 2.6rem; font-weight: 800; line-height: 1.05; margin-top: 16px;
+            background: linear-gradient(90deg,#fff,#cfd8ff); -webkit-background-clip: text;
+            background-clip: text; color: transparent; }
+  .rotulo { color: #aeb9e6; font-size: .92rem; margin-bottom: 8px; }
+  .linha { display: flex; justify-content: space-between; padding: 8px 0;
+           border-top: 1px solid rgba(255,255,255,.1); font-size: .95rem; color: #dbe2ff; }
+  .linha b { color: #fff; }
+  .sem-dados { font-size: 1.25rem; color: #8d97c4; font-style: italic; }
+  .secao { margin-top: 22px; border-radius: 20px; padding: 24px;
+           background: linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+           border: 1px solid rgba(255,255,255,.14); box-shadow: 0 16px 36px rgba(0,0,0,.35); }
+  .secao h2 { font-size: 1.15rem; margin-bottom: 4px; }
+  .secao .nota { color: #8d97c4; font-size: .88rem; margin-bottom: 18px; }
+  .metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+  .metrica { background: rgba(10,15,36,.45); border: 1px solid rgba(255,255,255,.09);
+             border-radius: 14px; padding: 14px; }
+  .metrica .v { font-size: 1.45rem; font-weight: 800; color: #ffd97a; }
+  .metrica .r { color: #aeb9e6; font-size: .83rem; margin-top: 2px; }
+  .barra { margin-top: 14px; }
+  .barra .rot { display: flex; justify-content: space-between; font-size: .9rem; color: #dbe2ff; margin-bottom: 6px; }
+  .trilho { height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
+  .preenchimento { height: 100%; border-radius: 999px;
+                   background: linear-gradient(90deg,#f5b942,#ff7ab6); transition: width 1s ease; }
+  canvas { width: 100%; height: 150px; }
+  footer { text-align: center; color: #8d97c4; font-size: .87rem; margin-top: 30px; line-height: 1.6; }
+  footer a { color: #b9c2e8; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="foto" src="__FOTO__" alt="Maycon, criador da Ascensão Studios">
+    <h1>Ascensão <span>Studios</span></h1>
+    <p class="sub">Histórias de superação que prendem do começo ao fim</p>
+    <div class="selos">
+      <span class="selo">🤖 Atualiza sozinho <b>de hora em hora</b></span>
+      <span class="selo" id="atualizado">Carregando números…</span>
+      <span class="selo">📺 Nova parte toda semana</span>
+    </div>
+  </header>
+
+  <div class="grid" id="cartoes"></div>
+
+  <section class="secao" id="insta30" hidden>
+    <h2>📸 Instagram nos últimos 30 dias</h2>
+    <p class="nota" id="periodo"></p>
+    <div class="metricas" id="metricas"></div>
+    <div id="barras"></div>
+  </section>
+
+  <section class="secao" id="grafico-secao" hidden>
+    <h2>📈 Crescimento de seguidores no Instagram</h2>
+    <p class="nota">A curva vai se formando dia a dia, conforme o robô guarda os números.</p>
+    <canvas id="grafico" width="840" height="300"></canvas>
+  </section>
+
+  <footer>
+    Painel hospedado no GitHub da Ascensão Studios, atualizado pelo robô de hora em hora.<br>
+    <a href="https://linktr.ee/ascensao.studios" target="_blank" rel="noopener">Todas as nossas redes</a>
+  </footer>
+</div>
+
+<script>
+const fmt = n => n == null ? null : Number(n).toLocaleString("pt-BR");
+
+function cartao(rede, icone, cor, usuario, url, numero, rotulo, linhas) {
+  const linhasHtml = linhas.map(([r, v]) =>
+    `<div class="linha"><span>${r}</span><b>${v == null ? "—" : fmt(v)}</b></div>`).join("");
+  return `<article class="card" style="--cor:${cor}">
+    <div class="topo"><div class="icone">${icone}</div>
+      <div><div class="rede">${rede}</div>
+      <div class="usuario"><a href="${url}" target="_blank" rel="noopener">${usuario}</a></div></div>
+    </div>
+    ${numero == null
+      ? `<div class="numero sem-dados">ainda sem dados</div><div class="rotulo">conectando para ler os números</div>`
+      : `<div class="numero">${fmt(numero)}</div><div class="rotulo">${rotulo}</div>`}
+    ${linhasHtml}
+  </article>`;
+}
+
+fetch("data.json?v=" + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    const data = new Date(d.atualizado_em + "T12:00:00");
+    document.getElementById("atualizado").innerHTML =
+      "🕐 Última atualização: <b>" + data.toLocaleDateString("pt-BR") + "</b>";
+
+    document.getElementById("cartoes").innerHTML = [
+      cartao("Instagram", "◎", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
+             d.instagram.usuario, d.instagram.url, d.instagram.seguidores, "seguidores",
+             [["Publicações", d.instagram.publicacoes]]),
+      cartao("TikTok", "♪", "#111827",
+             d.tiktok.usuario, d.tiktok.url, d.tiktok.seguidores, "seguidores",
+             [["Curtidas", d.tiktok.curtidas]]),
+      cartao("YouTube", "▶", "#e62117",
+             d.youtube.usuario, d.youtube.url, d.youtube.inscritos, "inscritos",
+             [["Vídeos", d.youtube.videos], ["Visualizações", d.youtube.visualizacoes]]),
+      cartao("Facebook", "f", "#1877f2",
+             d.facebook.usuario, d.facebook.url, d.facebook.seguidores, "seguidores", []),
+    ].join("");
+
+    const m = d.instagram.ultimos_30_dias;
+    if (m) {
+      document.getElementById("insta30").hidden = false;
+      document.getElementById("periodo").textContent = "Período: " + m.periodo;
+      const itens = [
+        ["Views", m.views], ["Viewers", m.viewers],
+        ["Content interactions", m.interacoes], ["Likes", m.curtidas],
+        ["Comments", m.comentarios], ["Shares", m.compartilhamentos],
+        ["Saves", m.salvos], ["Net followers", "+" + fmt(m.novos_seguidores)],
+        ["Profile Visits", m.visitas_perfil],
+      ];
+      document.getElementById("metricas").innerHTML = itens.map(([r, v]) =>
+        `<div class="metrica"><div class="v">${typeof v === "string" ? v : fmt(v)}</div><div class="r">${r}</div></div>`).join("");
+      const barras = [
+        ["Views", m.views], ["Viewers", m.viewers], ["Content interactions", m.interacoes],
+      ].filter(([, v]) => v);
+      const max = Math.max(...barras.map(([, v]) => v));
+      document.getElementById("barras").innerHTML = barras.map(([r, v]) =>
+        `<div class="barra"><div class="rot"><span>${r}</span><b>${fmt(v)}</b></div>
+         <div class="trilho"><div class="preenchimento" style="width:${Math.max(3, v / max * 100)}%"></div></div></div>`).join("");
+    }
+
+    const hist = (d.historico || []).filter(h => h.instagram_seguidores != null);
+    if (hist.length > 1) {
+      document.getElementById("grafico-secao").hidden = false;
+      const c = document.getElementById("grafico"), ctx = c.getContext("2d");
+      const vals = hist.map(h => h.instagram_seguidores);
+      const min = Math.min(...vals), max = Math.max(...vals), faixa = Math.max(max - min, 1);
+      const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+      grad.addColorStop(0, "rgba(245,185,66,.35)"); grad.addColorStop(1, "rgba(245,185,66,0)");
+      ctx.beginPath();
+      vals.forEach((v, i) => {
+        const x = 36 + i * (c.width - 72) / (vals.length - 1);
+        const y = c.height - 36 - (v - min) / faixa * (c.height - 80);
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      });
+      ctx.strokeStyle = "#f5b942"; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.stroke();
+      ctx.lineTo(c.width - 36, c.height - 20); ctx.lineTo(36, c.height - 20); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.fillStyle = "#dbe2ff"; ctx.font = "bold 28px system-ui";
+      ctx.fillText(fmt(vals[0]), 36, 36);
+      const ultimo = fmt(vals[vals.length - 1]);
+      ctx.fillText(ultimo, c.width - 36 - ctx.measureText(ultimo).width, 36);
+    }
+  })
+  .catch(() => {
+    document.getElementById("atualizado").textContent = "Não foi possível carregar os números agora.";
+  });
+</script>
+</body>
+</html>

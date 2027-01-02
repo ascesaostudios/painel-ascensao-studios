@@ -21,7 +21,7 @@ Este repositório guarda o **painel oficial da Ascensão Studios**, que mostra o
 
 ### 👉 [ascesaostudios.github.io/painel-ascensao-studios](https://ascesaostudios.github.io/painel-ascensao-studios/)
 
-🤖 Um robô do GitHub Actions atualiza os números **sozinho, de hora em hora** — seguidores, inscritos, visualizações e os insights oficiais do Instagram.
+🤖 Um robô do GitHub Actions atualiza os números **sozinho, a cada 10 minutos** — seguidores, inscritos, visualizações e os insights oficiais do Instagram.
 
 | Rede | Conta | O que o robô lê |
 |---|---|---|
@@ -44,3 +44,9 @@ Comece pela Parte 1 e acompanhe a jornada do Rafael, o menino que conserta celul
 **Ascensão Studios** · Histórias de Superação
 
 </div>
+
+## 🛠️ Desenvolvimento
+
+Painel modular (`assets/css`, `assets/js`), duas operações independentes
+(Studios e Digitall), só dados reais. Documentação em `docs/` e testes em
+`testes/testar.mjs` (`node testes/testar.mjs`).
