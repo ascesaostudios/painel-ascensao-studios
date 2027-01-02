@@ -283,7 +283,12 @@ def update_facebook_oficial(data):
             print('facebook visualizações indisponíveis, relendo sem insights:', e)
             params=dict(params)
             params['fields']=params['fields'].replace(',insights.metric(post_media_view){values}','')
-            lote = api(caminho, params, tok=page_token)
+            try:
+                lote = api(caminho, params, tok=page_token)
+            except Exception as e2:
+                print('facebook publicações indisponíveis, tentando vídeos:', e2)
+                videos = api(f"{pagina['id']}/videos", {"fields": "id,views,likes.summary(true),comments.summary(true)", "limit": 100}, tok=page_token)
+                lote = {"data": [{"reactions": v.get("likes") or {}, "comments": v.get("comments") or {}, "insights": {"data": [{"values": [{"value": v.get("views")}]}]}} for v in videos.get("data") or []]}
         for post in lote.get("data") or []:
             posts_lidos += 1
             total_reacoes += int(((post.get("reactions") or {}).get("summary") or {}).get("total_count") or 0)
